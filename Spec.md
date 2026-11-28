@@ -86,7 +86,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [Messaging Infrastructure](#messaging-infrastructure)
 
-[Messaging Format Representation: TreeGraph](#messaging-format-representation:-treegraph)
+[Base Model Messages Format Representation](#base-model-messages-format-representation)
 
 [Execution Pipeline Stream](#execution-pipeline-stream)
 
@@ -130,11 +130,13 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [Datasources](#datasources)
 
+[State / IO Functional Monadic Approach](#state-/-io-functional-monadic-approach)
+
 [Dynamic API Endpoints](#dynamic-api-endpoints)
 
 [Resource Representation and Navigational State](#resource-representation-and-navigational-state)
 
-[State / IO Functional Monadic Approach](#state-/-io-functional-monadic-approach)
+[State / IO Functional Monadic Approach](#state-/-io-functional-monadic-approach-1)
 
 [Implementation Techniques](#implementation-techniques)
 
@@ -214,133 +216,13 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [FCA Context Lattices Model Representation](#fca-context-lattices-model-representation)
 
-[XML Model Representation](#xml-model-representation)
-
-[Representations Summary](#representations-summary)
-
-[Appendix: Enterprise Scenario: Cross-System Order-to-Delivery Integration](#appendix:-enterprise-scenario:-cross-system-order-to-delivery-integration)
-
-[1\. Raw Source Data Streams (Datasource Ingestion)](#1.-raw-source-data-streams-\(datasource-ingestion\))
-
-[2\. Stage 1: Aggregation Service Agent (Data Layer \- Type & Role Inference)](#2.-stage-1:-aggregation-service-agent-\(data-layer---type-&-role-inference\))
-
-[Processing & Inference](#processing-&-inference)
-
-[Production Output (Property Quad Statements)](#production-output-\(property-quad-statements\))
-
-[3\. Stage 2: Alignment Service Agent (Information Layer \- Schema Matching & Identity Resolution)](#3.-stage-2:-alignment-service-agent-\(information-layer---schema-matching-&-identity-resolution\))
-
-[Processing & Inference](#processing-&-inference-1)
-
-[Production Output (Rule Quad Statements)](#production-output-\(rule-quad-statements\))
-
-[4\. Stage 3: Activation Service Agent (Knowledge Layer \- Use Cases & Behaviors)](#4.-stage-3:-activation-service-agent-\(knowledge-layer---use-cases-&-behaviors\))
-
-[Processing & Inference](#processing-&-inference-2)
-
-[Production Output (Executable Context Quad Statements)](#production-output-\(executable-context-quad-statements\))
-
-[5\. Unified Contexts & Interactions API (Dynamic Endpoint Execution)](#5.-unified-contexts-&-interactions-api-\(dynamic-endpoint-execution\))
-
-[Architectural Summary Table](#architectural-summary-table)
-
-[Execution Flow Example](#execution-flow-example)
-
-[Appendix: Use Case Discovery and Unified Facade](#appendix:-use-case-discovery-and-unified-facade)
-
-[Use Case Discovery Pipeline](#use-case-discovery-pipeline)
-
-[Intra-Application Use Case Discovery](#intra-application-use-case-discovery)
-
-[Inter-Application Use Case Discovery](#inter-application-use-case-discovery)
-
-[Use Case as an Inferred Semantic Contract](#use-case-as-an-inferred-semantic-contract)
-
-[Use Case Discovery from Dimensional and State Structures](#use-case-discovery-from-dimensional-and-state-structures)
-
-[Composite Interactions](#composite-interactions)
-
-[Unified Read Facade and Unified Interaction Facade](#unified-read-facade-and-unified-interaction-facade)
-
-[Unified Resource Facade](#unified-resource-facade)
-
-[Unified Interaction Facade](#unified-interaction-facade)
-
-[Traceability from Facade Interaction to Datasources](#traceability-from-facade-interaction-to-datasources)
-
-[Datasource Synchronization](#datasource-synchronization)
-
-[Facade Generation Principle](#facade-generation-principle)
-
-[Relationship to Implementation Techniques](#relationship-to-implementation-techniques)
-
-[Resulting architecture](#resulting-architecture)
-
-[1\. Intra-application: Employee lifecycle facade](#1.-intra-application:-employee-lifecycle-facade)
-
-[What Aggregation discovers](#what-aggregation-discovers)
-
-[What Alignment discovers](#what-alignment-discovers)
-
-[What Activation exposes](#what-activation-exposes)
-
-[2\. Intra-application: Order fulfillment facade](#2.-intra-application:-order-fulfillment-facade)
-
-[Aggregation](#aggregation)
-
-[Alignment](#alignment)
-
-[Activation](#activation)
-
-[3\. Inter-application: Customer 360 facade](#3.-inter-application:-customer-360-facade)
-
-[Aggregation](#aggregation-1)
-
-[Alignment](#alignment-1)
-
-[Unified facade](#unified-facade)
-
-[4\. Inter-application: University ↔ employment ecosystem](#4.-inter-application:-university-↔-employment-ecosystem)
-
-[Aggregation](#aggregation-2)
-
-[Alignment](#alignment-2)
-
-[Activation](#activation-1)
-
-[5\. Inter-application: Product-to-service lifecycle](#5.-inter-application:-product-to-service-lifecycle)
-
-[Alignment features](#alignment-features)
-
-[Unified facade](#unified-facade-1)
-
-[6\. Inter-application: Lead → Customer → Contract → Service](#6.-inter-application:-lead-→-customer-→-contract-→-service)
-
-[Aggregation](#aggregation-3)
-
-[Alignment](#alignment-3)
-
-[Activation](#activation-2)
-
-[7\. Inter-application: Finance reconciliation](#7.-inter-application:-finance-reconciliation)
-
-[Alignment](#alignment-4)
-
-[Activation](#activation-3)
-
-[8\. A more interesting class: inferred "composite" interactions](#8.-a-more-interesting-class:-inferred-"composite"-interactions)
-
-[How the pipeline would infer these use cases](#how-the-pipeline-would-infer-these-use-cases)
-
-[What the unified facade could actually expose](#what-the-unified-facade-could-actually-expose)
-
 [Appendix: ChatGPT Conversation](#appendix:-chatgpt-conversation)
 
 [Appendix: Gemini Conversation](#appendix:-gemini-conversation)
 
 # Summary {#summary}
 
-This document describes a semantic RDF based data integration and intelligence framework proposal. By means of an Aggregation, Alignment and Activation Augmentation pipeline graphs stream processing in the form of Context, Subject, Predicate, Object Statements inputs: Infer graph Resource types, Occurrence Roles (Aggregation). Merge / cluster equivalent entities, complete missing attributes / links / relationships (Alignment). Infer Use Case types: Contexts / Roles, and Use Case executions: Interactions / Actors (Activation).
+This document describes a semantic RDF based data integration and intelligence framework proposal. By means of an Aggregation, Alignment and Activation Augmentation pipeline layers graphs stream processing in the form of Context, Subject, Predicate, Object Quad Statements inputs: Infer graph Resource types, Occurrence Roles (Aggregation Augmentation Pipeline Layer). Merge / cluster equivalent entities, complete missing attributes / links / relationships (Alignment Augmentation Pipeline Layer). Infer Use Case types: Contexts / Roles, and Use Case executions: Interactions / Actors (Activation Augmentation PIpeline layer).
 
 From raw source graph data in the form of RDF Statements, from any backend / datasource capable of being exported into an (RDF) graph, obtain an executable representation of the underlying models: integrated applications backends / datasources graph representations. Intra and inter integrated applications Use Cases will be discovered and exposed through an unified Contexts and Interactions API Facade.
 
@@ -381,7 +263,7 @@ Based on the provided specification, intra- and inter-application use cases are 
 The pipeline integrates source system data through three sequential stream processing stages:
 
 * **Aggregation (Data Layer):** The framework ingests raw Context, Subject, Predicate, Object (CSPO) RDF Resource statements from the source systems and infers foundational types and roles. In the employment example, raw data is aggregated into production properties like EmploymentContextKind, EmployeeSubjectKind, EmploymentRelationshipPredicateKind, and EmployerObjectKind.  
-* **Alignment (Information Layer):** The pipeline aligns these aggregated properties to establish dimensional rules, ontology matches, and links. It builds rule statements by linking elements such as an EmploymentRelationshipCK (Context), an EmployeeRoleSK (Subject), and an EmployeePositionAtDatePK (Predicate).  
+* **Alignment (Information Layer):** The pipeline aligns these aggregated properties to establish dimensional rules, ontology matches, and links. It builds dimensional facts statements by aggregating elements such as an EmploymentRelationshipCK (Context), an EmployeeRoleSK (Subject), and an EmployeePositionAtDatePK (Predicate).  
 * **Activation (Knowledge Layer):** The framework materializes the aligned rules into executable / executed use case roles, and interaction actors. For example, it translates the HR domain example rules into active contexts, producing statements that define the EmploymentCK (Context), EmploymentPositionRoleSK (Role), and EmploymentEmployeeActorPK (Actor).
 
 By merging, folding, and unfolding these statement streams, the facade infers resource types, matches equivalent entities across disparate datasources, and completes missing attributes to expose the resulting behaviors as a unified, executable Activation domain model.
@@ -390,7 +272,7 @@ By merging, folding, and unfolding these statement streams, the facade infers re
 
 **Base Common Underlying Metamodel Entities:**
 
-The Augmentation Pipeline is responsible for a publish / subscribe events mechanism of Base Model Underlying Metamodel Entities Messages. Augmentation layers (Aggregation, Alignment and Activation) are responsible for handling the incoming base model entities, “folding” them into their layer’s domain model views, “merging” (perform core layer functional business logic) those folded model statements and “unfolding” the model views merged representation into Base Model Common Underlying Metamodel Entities for consumption by the Augmentation Pipeline.
+The Augmentation Pipeline is responsible for a publish / subscribe events mechanism of Base Model Underlying Metamodel Entities Messages. Augmentation layers (Aggregation, Alignment and Activation) are responsible for handling the incoming base model entities, “folding” them into their layer’s domain model views, “merging” (perform core layers functional business logic) those folded model statements and “unfolding” the model views merged representation into Base Model Common Underlying Metamodel Entities for consumption by the Augmentation Pipeline.
 
 class Resource  
 \+ ID : URI  
@@ -443,9 +325,15 @@ class ObjectKind extends Kind\<Object, Predicate, Subject\>
 Resource : (Resource, Statement, Occurrence, Kind)  
 Statement : (Occurrence, Occurrence, Occurrence, Occurrence)  
 Occurrence : (Occurrence, Statement, Resource, Kind)  
-Kind : (Kind, Resource, Statement, Occurrence)
-
-TODO (CSPOs, CK, SK, PK, OK).
+Kind : (Kind, Resource, Statement, Occurrence)  
+Context : (Context, Statement, Occurrence, Resource)  
+Subject : (Subject, Statement, Occurrence, Resource)  
+Predicate : (Predicate, Statement, Occurrence, Resource)  
+Object : (Object, Statement, Occurrence, Resource)  
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)  
+SubjectKind : (SubjectKind, Subject, Predicate, Object)  
+PredicateKind : (PredicateKind, Predicate, Subject, Object)  
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
 
 ## Resources {#resources}
 
@@ -489,7 +377,9 @@ Occurrences sharing common Attributes (type) and common Attribute Values (state)
 
 **Kinds hierarchies, basic inheritance:**
 
-Subject Kind: If a Subject attribute set is the superset of another Subject attribute set, it can be regarded as an “extension” of the first Subject type. Idem for Context, Predicate, Object Kinds. TODO: Leverage this with other inference mechanisms (FCA, for example).
+Subject Kind: If a Subject attribute set is the superset of another Subject attribute set, it can be regarded as an “extension” of the first Subject type. Idem for Context, Predicate, Object Kinds.
+
+Leverage this with other inference mechanisms, FCA, for example, with SPO FCA Contexts, their corresponding objects and attributes and the lattice inferred formal concepts..
 
 **Kinds ordering:**
 
@@ -499,7 +389,7 @@ A Subject “extended” (attributes subset) by another Subject attributes set c
 
 Kinds Aggregation is performed in the Aggregation Augmentation Pipeline layer merge phase. Consumed (Augmentation listened) Augmentation Underlying Base Model Statements are “folded” into Aggregation domain view model (Class, Instance, Attribute, Value) Statements, for example, and “merged” by means of FCA Concept Lattices Contexts arrangements. 
 
-Resulting Classes / Instances are merged into the same Classes / Instances (Statements) and their Attributes and Attribute values are merged, or inferred if not available. This by means of Class, Instance, Attribute and Values equivalence measurements until the case where two entities are deemed of being “equals” (same as). TODO: Class, Instance, Attribute, Value Matching Inference.
+Resulting Classes / Instances are merged into the same Classes / Instances (Statements) and their Attributes and Attribute values are merged, or inferred if not available. This by means of Class, Instance, Attribute and Values equivalence measurements until the case where two entities are deemed of being “equals” (same as). Methods: Class, Instance, Attribute, Value Matching Inference.
 
 Then, merge phase results are to be converted (unfolded) back into Augmentation Underlying Base Model Statements to be published into the Augmentation Pipeline Unified Endpoint.
 
@@ -593,7 +483,7 @@ Hierarchical reified Containment Statements Occurrences points to the "parent" (
 
 Hierarchical Statements types are meant, by means of Statements reification, to encode “order”, or “containment”, relationships between Statements. A hierarchical Statement Context (Context Statement) represents the “parent” or “previous” Statement given an axis and comparison relationship operations.
 
-Ordering axis and comparison relationship operations are given by means of the Statement Subject, Predicate and Object Kinds reified hierarchical Statements (see below). Each Augmentation layer “merge” phase is responsible for populating the Statement Context Occurrence corresponding to the “upper” / “previous” Statement Context. TODO.
+Ordering axis and comparison relationship operations are given by means of the Statement Subject, Predicate and Object Kinds reified hierarchical Statements (see below). The Aggregation layer “merge” phase is responsible for populating the Statement Context Occurrence corresponding to the “upper” / “previous” Statement Contexts.
 
 Statement Context Occurrences Kind role: Statement Comparison ContextKind (axis and relationships).
 
@@ -642,21 +532,22 @@ Kind state Statements: GoogleEmployee
 * SubjectKind (GoogleEmployee) : (SubjectKindParentContext :Employee, EmployeeSubjectOccurrence, Attribute :employer, Value :Google)  
 * Attributes, Values: Placeholders / Kinds.
 
-TODO: Kind API:  
+**Kinds API:**
+
 Kind super / sub Kind (type / state) traversal API.  
-Kind Resource Occurrence: Meta Kind.  
+Kind as Occurrence Resource: Meta Kind.  
 Resource multiple Occurrences different Kinds.  
 Functional / Helpers.
 
 # Execution Model: Augmentation Pipeline Agents {#execution-model:-augmentation-pipeline-agents}
 
-A sequential message driven execution model, the Augmentation Pipeline performs, by means of message exchange streams processing, the Semantic Streams Augmentation of raw RDF CSPO URIs Quads input Statements (from configurable Datasources, by means of appropriate system Statements) into executable Augmentation “views”, models of knowledge gathered by means of (1) Aggregation, (2) Alignment and (3) Activation of Statements (messages) pipeline phases encoding corresponding layers domain models Statement types structures.
+A sequential message driven execution model, the Augmentation Pipeline performs, by means of message exchange streams processing, the Semantic Streams Augmentation of raw RDF CSPO URIs Quads input Statements (from configurable Datasources, by means of appropriate system Statements) into executable Augmentation “views”, models of knowledge gathered by means of (1) Aggregation, (2) Alignment and (3) Activation of Statements (messages) Augmentation layers pipeline phases encoded as corresponding layers domain models Statement types structures.
 
-Augmentation “orchestration” Agent has the responsibility of managing an unified underlying base model of which Aggregation, Alignment and Augmentation Agents are “views” of the underlying unified base model in respect to their own domains responsibilities. Each Augmentation layer Agent is responsible for translating to each Augmentation layer “view” (domain model) Messages to Agents for processing and from Agents for consumption and synchronization of the underlying base model.
+Augmentation “orchestration” Agent has the responsibility of managing an unified underlying base model of which Aggregation, Alignment and Augmentation Agents have domain “views” of the underlying unified base model in respect to their own domain's responsibilities. Each Augmentation layer Agent is responsible for translating to each Augmentation layer “view” (domain model) Messages to Agents for processing (merge) and from Agents models to Augmentation Base Model for consumption and synchronization of the underlying base model.
 
 Augmentation layers Agents communicate with each other by means of Augmentation Agent publishing base model messages, translate them from unified base model Statements to their respective layer domains model (views) endpoints of the underlying model knowledge and consuming Agent Augmentated / processed layers domain models views endpoints, translating them into base model unified knowledge Statements.
 
-Augmentation and Augmentation layers Agents hold “state” (graphs) of previously acquired knowledge given its past message exchange inputs in their corresponding level domain of abstraction. Each layer is considered to be a “lower level” representation of an upper / following layer level of domain knowledge, from raw Statements to executable models. The previous state is used for Aggregation, Alignment and Activation of current knowledge.
+Augmentation and Augmentation layers Agents hold “state” (graphs) of previously acquired knowledge given its past message exchange inputs in their corresponding level domain of abstraction. Each layer is considered to be a “lower level” representation of an upper / following layer level of domain knowledge, from raw Statements to executable models. The previous state is used for Aggregation, Alignment and Activation of current input knowledge.
 
 This “blackboard” approach is intended to be implemented in a reactive functional streams pipeline manner where each agent consumes and produces knowledge asynchronously and in parallel.
 
@@ -664,11 +555,11 @@ This “blackboard” approach is intended to be implemented in a reactive funct
 
 Resource Activation is performed in the Activation Augmentation Pipeline layer merge phase. Consumed (Augmentation listened) Augmentation Underlying Base Model Statements are “folded” into Activation domain view model (Interaction, Context, Role, Actor) Statements, for example, and “merged” by means of Interactions, Contexts, Roles and Actors aggregation.
 
-TODO. Resource Mime Types, JAF: JavaBeans Activation Framework. DCI / DDD Design Pattern.
+Leverage Resource Content Types, JAF: JavaBeans Activation Framework, for implementing the DCI / DDD Design Pattern in the Activation layer. Resources Content Types and their corresponding verbs / operations determined by Activation contextual interaction roles.  
 
 ## Augmentation Unified Underlying Base Model {#augmentation-unified-underlying-base-model}
 
-An Augmentation Unified Underlying Base Model (graph) is to be handled by the Augmentation Orchestration Agent and exposed as a publish / subscribe endpoint for Augmentation layers to consume / produce. Augmentation Layers parse “views” (folds) of this knowledge graph, “augments” (merge) those “views” and publishes them back into the Augmentation Agent base model endpoint (unfolds). Each Augmentation layer Agent is responsible for the translation of base model knowledge Statements into layers specific “views” domain models and for translating them back into base model representations for unified model synchronization.
+An Augmentation Unified Underlying Base Model (graph) is to be handled by the Augmentation Orchestration Agent and exposed as a publish / subscribe endpoint for Augmentation layers to consume / produce. Augmentation Layers parse “views” (folds) of this knowledge graph, “augments” (merge) those “views” and publishes them back into the Augmentation Agent base model representation endpoint (unfolds). Each Augmentation layer Agent is responsible for the translation of base model knowledge Statements into layers specific “views” domain models and for translating them back into base model representations for unified model synchronization.
 
 Augmentation and Augmentation layers Agents should have declarative “upper” ontologies available which enable seamless translation from Augmentation knowledge to layer “views” representations of this knowledge and back.
 
@@ -689,15 +580,23 @@ APIEndpoints: State / IO
 Resource : (Resource, Statement, Occurrence, Kind)  
 Statement : (Occurrence, Occurrence, Occurrence, Occurrence)  
 Occurrence : (Occurrence, Statement, Resource, Kind)  
-Kind : (Kind, Resource, Statement, Occurrence)
-
-TODO (CSPOs, CK, SK, PK, OK).
+Kind : (Kind, Resource, Statement, Occurrence)  
+Context : (Context, Statement, Occurrence, Resource)  
+Subject : (Subject, Statement, Occurrence, Resource)  
+Predicate : (Predicate, Statement, Occurrence, Resource)  
+Object : (Object, Statement, Occurrence, Resource)  
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)  
+SubjectKind : (SubjectKind, Subject, Predicate, Object)  
+PredicateKind : (PredicateKind, Predicate, Subject, Object)  
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
 
 ### Augmentation Layers Models (Base Model Views) {#augmentation-layers-models-(base-model-views)}
 
 Base Model views "upper" ontologies (from Base Model upper ontology types instances).
 
 Reified Hierarchical Statements. Augmentation layers merge phase populates / updates hierarchical Statements Contexts (aggregates order and context over axis relationships) and performs layers core business logic.
+
+Base Model Views are obtained from source Underlying Base Model RDF / XML representations transformed via Augmentation Layer Agents specific XSLT Templates and Underlying Base Model RDF / XML representations are obtained back by the corresponding XSLT Templates following the merge phase of the Augmentation Layer Agent.
 
 #### Aggregation Layer Model View {#aggregation-layer-model-view}
 
@@ -738,27 +637,30 @@ State / IO world “state” preserved, history of previous stateful operations.
 
 ### Homoiconic (code as data) Approach {#homoiconic-(code-as-data)-approach}
 
+#### Activation Layer Behavior Runtime
+
+**Core Concept:**  
+Formal Grammar rules inferred from, represented as and producing (from) Quad Statements. Kinds are non-terminals and Resources are terminals. Production rules are inferred from Statements Occurrences Kinds. Parsing is driven by Occurrence's Kinds roles and grammar productions results, by means of Kinds functional application, are merged into output Statements.
+
+Augmentation Pipeline layers merge phase leverages this dynamic grammar approach (dynamic monadic parser combinator) learning production rules from incoming Statements and deriving possible Statement productions given their layer’s inputs.
+
 **Layers Merge Implementation:**
 
-TODO: To / From Activation / Alignment / Aggregation:  
-Materialize Interactions State changes (i.e.: accountBalance). Encode State Behavior / Operations. State / IO Monad approach. Monadic Parser Combinator: Behaviors (syntax / grammar,  expressions) expressed as Grammar / Parsed Statements (codat approach).
+Layers Merge phase relies on inferred formal grammars (acquired layers domain knowledge) to perform matching and materialization of expanded inferred entailed Statements.
 
-Outline Grammar (Statement rules / productions, monadic parser) Driven Activation Runtime Behavior modelling.
+Materialize Interactions: State changes (i.e.: accountBalance) given grammar parsing / productions.
 
-Resources (Occurrences, Statements, Contexts, Subjects, Predicates, Objects and their corresponding Kinds) are “functional” entities that can be “applied” to another Resources. The signature of such functional composition is as follows (TODO):
+Encode State Behavior / Operations. State / IO Monad approach.
 
-Resource::apply(res: Resource\[\]) : Resource\[\]  
-Resource::merge(res: Resource\[\]) : Resource\[\]  
-Resource::fold(res: Resource\[\]) : Resource\[\]  
-Resource::unfold(res: Resource\[\]) : Resource\[\]
+Monadic Parser Combinator: Behaviors (syntax / grammar,  expressions, productions) expressed as Grammar / Parsed Statements (co-dat approach).
+
+Outline Grammar (Statement rules / productions, monadic parser) Driven Activation Behavior Runtime modelling.
+
+Kinds are “functional” entities that can be “applied” to other Resources in the inferred grammar for producing output states (accountBalance).
 
 Merging (Kind aggregated) input, unfolded and folded data against previously known data, inferring type, state and contextual relationships is what is meant with “code as data”.
 
-Apply, Merge, Fold, Unfold in terms of Kind functional application. Kind::apply(ctx : Resource, attr : Resource) : Occurrence\[\]
-
-Each Resource hierarchy class has their own overridden implementation of those ‘apply’ methods. The semantics of such “applications” (argument types and return types) are to be defined for each Resource type subclass implementing or overriding the corresponding ‘apply’ methods, their internal state and leveraging the following by means of Helper Services:
-
-Apply as functional graph traversal by invocations compositions.
+Apply, Merge, Fold, Unfold in terms of Kind functional application.
 
 Kinds Functional Application.
 
@@ -768,50 +670,27 @@ CPPE Contextual Inference.
 
 Sets Model Representation Inferences.
 
-Example: Kind applied to a Resource returns all Statements where the Resource is a player of the Kind.
-
-Given a monadic wrapper (Spring Flux, Mono, for example) for handling streams processing:
-
-aWrappedResource.map(aResourceInstance::apply) : Flux\<AResourceInstanceApplyType\>
-
-Then, Resource(s) applications can be chained and combined by means of stream pipeline composition. 
+Example: Kind applied to a parsed Resource returns all Statements where the Resource is a player of the Kind.
 
 **Kinds Functional Comprehensions:**
 
 Kinds: extensional functions definitions. Functions Comprehensions: infer Kinds Functions from CPPE embeddings vía Helpers / ML. Resource Merge / Apply: Kinds inferred Functions inference. Kinds are functional given their occurrences in given dimensional contexts. Otherwise, an attribute could have multiple values.
 
-**Monadic merge / fold / unfold:** 
-
-Augmentation pipeline wraps Resources in a stream invocation monadic chain where Resource / Augmentation (see below) merge, fold, unfold methods can be invoked in a functional manner.
-
-Merge: application of aggregated (folded) / de aggregated (unfolded) Resources to output / input streams (augmented with previous merge results) on each key Context Kind (fold) aggregation completion and on each unfold stream scan emitted Resource.
-
-TODO: Resource::apply Helpers Services approaches: FCA, CPPE, RDF inference, Sets, etc. ML Models / LLMs (classification : Aggregation, clustering : Alignment, regression : Activation). Unify Augmentation application Helper Services approaches APIs.
-
 **Materialization of Resources: State / IO**
 
-TODO: Refactor to IO / State Monad. Execution Resource Statements Schema.
+IO / State Monad. Execution Resource Statements Schema. Grammars parsing input / output.
 
 “Primitive” Resources (Kinds) shall exist which allows for executable composition of streams models by their types and their internal instance state. Their signature may be a composite traversal of application invocations. For example, for the “createLink” Resource primitive could be invoked like:
 
 createLinkResource::apply(subjectRes : Resource)::apply(predicateRes : Resource)::apply(objectRes : Resource) : Statement Resource
 
-**Merge by means of Resource Application**
+**Merge by means of Grammar Application**
 
 Merge phase of pipeline agents processing first applies its input source / production Statement to each corresponding already known Statement. It then recursively applies resulting / inferred application result Resource(s) to the corresponding already known Statement structure composition.
 
-**Folding / Unfolding by means of Resource Application**
+**Persistence and Endpoints Interactions by means of Grammars Application**
 
-Kinds layers (aggregation Statement types) folding and unfolding may be also defined in terms of Resource(s) functional application. Then the streaming pipeline can be built in terms of those operations (merge, fold and unfold) with streaming flows corresponding to each Augmentation pipeline step.
-
-In this way, folding and unfolding would become “contextualized” operations, where each application’s context is the previously applied Resource.
-
-**Persistence and Endpoints Interactions by means of Resource Application**
-
-TODO: A schema shall exist which encodes Persistence IO actions and Endpoints Context Interactions behaviors and executions into Execution Statements Materialization / State IO performances.
-
-TODO:  
-Resource hierarchy application semantics. Full layers types hierarchy (implement all layers models kinds). Template methods. Implementation Language? (Resources, Streams Processing), XSLT?
+A Kind instances schema shall exist which encodes Persistence IO actions and Endpoints Context Interactions behaviors and executions into Execution Statements Materialization / State IO performances.
 
 ## Streaming Agents Augmentation Pipeline {#streaming-agents-augmentation-pipeline}
 
@@ -838,48 +717,28 @@ Augmentation::Consuming (APIEndpoint::produce)
 
 Datasource and APIEndpoint are a special type of layer (State IO Monad).
 
-### Messaging Format Representation: TreeGraph {#messaging-format-representation:-treegraph}
+### Base Model Messages Format Representation {#base-model-messages-format-representation}
 
-All Base Model entities Statements of each layer type must encode all of their corresponding composing entities in a single message. A Statement containing a specific Kind must encode all its Kind’s composing aggregation Statements, for example. 
+Encode Underlying Base Model Entities Statements consumed and produced by Augmentation orchestration layer events to be consumed (folded) and produced (unfolded) by Augmentation Pipeline Layers merge results. Messages Representation Format (schema) should be easily aligned with Augmentation Pipeline Layers domain model views schema.
 
-Source, Production Messages includes all Statements hierarchy which compose / lead to produced Statements (TreeGraph). Serialization. References to Resources (Registry Helper Service) to reduce message payload size.
+Encoding Format: RDF / XML. Fully reified Base Model Statements defined in an (upper) RDF Schema. Layers Folding and unfolding: XSLT Templates.
 
-### Execution Pipeline Stream {#execution-pipeline-stream}
-
-TODO: To / From Activation / Alignment / Aggregation:  
-Materialize Interactions State changes (i.e.: accountBalance). Encode State Behavior / Operations. State / IO Monad approach. Monadic Parser Combinator: Behaviors (syntax / grammar,  expressions) expressed as Grammar / Parsed Statements (codat approach).
-
-Outline Grammar (Statement rules / productions, monadic parser) Driven Activation Runtime Behavior modelling.
-
-. Kind Functional & Kinds Application.  
-. Helpers: Index (FCA, Sets, etc.), Registry, Naming.  
-. Graph (Statement\[\]): Merge, Kinds aggregation, fold, unfold : Statement\[\]. By means of Kinds functional and Kinds application.  
-. Kinds aggregation, apply, merge, fold / unfold: Augmentation layers API.  
-. Kind Functional & Kinds Application.  
-. Graph (Statements\[\]): Merge (Kinds Aggregation), Fold, Unfold : Statements\[\]. By means of Kind Functional and Kinds / Resources Application.
-
-Kinds Aggregation, Apply, Merge. Fold / Unfold of (in Augmentation layers):  
-. Resources  
-. Occurrences  
-. Statements  
-. CSPOs  
-. Kinds  
-. Class  
-. Dimension  
-. Interaction
+## Execution Pipeline Stream {#execution-pipeline-stream}
 
 **Layers Augmentation:**
 
-TODO: Translate / Transform upper layers Statements into lower layer Statements and back forth. Layers Hierarchical Statements successive consumed Kinds Aggregation Statements? Merge, Apply, Fold / Unfold. Layers Statements examples.
+Augmentation orchestrator service acts as a blackboard of base model messages consumed from and dispatched to Augmentation Pipeline layers Agents (Aggregation, Alignment, Activation). Each layer has its own domain model “view” of the base model unified Statements. 
+
+Each layers folds (into its domain view), merges (performs its functional business logic over the folded inputs) and then unfolds its results for publishing back into the Augmentation orchestrator component blackboard.
 
 ### Augmentation Services Agents Streams API {#augmentation-services-agents-streams-api}
 
-Augmentation layers must implement the following abstract Augmentation Operations which will leverage each layer's domain view model processing by means of “applying”, “merging” (matching / aggregating), “folding” (base model into layer domain view model) and “unfolding” (layer domain view model into base model representation) of resources. TODO.
+Augmentation layers must implement the following abstract Augmentation Operations which will leverage each layer's domain view model processing by means of “applying”, “merging” (matching / aggregating), “folding” (base model into layer domain view model) and “unfolding” (layer domain view model into base model representation) of resources.
 
 abstract class Augmentation  
 apply(input : Statement\[\]) : Statement\[\]  
-merge(input : Statement\[\]) : Statement\[\]  
 fold(input : Statement\[\]) : Statement\[\]  
+merge(input : Statement\[\]) : Statement\[\]  
 unfold(input : Statement\[\]) : Statement\[\]
 
 class Aggregation extends Augmentation
@@ -892,58 +751,39 @@ Each Pipeline layer (Aggregation, Alignment, Activation) has its own “template
 
 #### Apply {#apply}
 
-Main Augmentation Layer entry point / event loop. Consumes, Folds, Merges, Unfolds and Publishes merged Statements.
-
-TODO.
+Main Augmentation Layer entry point / event loop. Consumes, Folds, Merges, Unfolds and Publishes merged Statements. Augmentation Layer Agent functional core business logic.
 
 #### Fold {#fold}
 
-Convert input Augmentation base model unified representation resources into layer’s domain view model.
-
-**Flatten (fold):**
-
-Transform of Statements: Subjects and Objects as attribute (Kinds) values:
-
-(CK, PK, SK, S)  
-(CK, PK, OK, O)
-
-TODO.
+Convert input Augmentation base model unified representation message resources into layer’s domain view model schema. Convert Base Model RDF / XML serialized messages into corresponding Augmentation Layer Agent domain view model RDF / XML schema via XSLT Templates.
 
 #### Merge {#merge}
 
 Perform Hierarchical Statements Contexts Aggregation. Perform core layers business logic.
 
-Identity Resolution driven. TODO: Find the way of unambiguously identifying concepts (Resources, Occurrences, Statements, SPOs, Kinds) equivalent (in a given role occurrence in a given context).
+Identity Resolution driven. Find the way of unambiguously identifying concepts (Resources, Occurrences, Statements, CSPOs, Kinds) equivalent (in a given role occurrence in a given context).
 
-Merge: Reify as Resources Occurrences, Statements, SPOs, Kinds. Resolve ID of Resources, Contexts (ID, Type), Occurrences (IDs, Contexts, Roles).
+Merge: Reify as Resources Occurrences, Statements, CSPOs, Kinds. Resolve ID of Resources, Contexts (ID, Type), Occurrences (IDs, Contexts, Roles).
 
 Aggregated Processing / Production Statements acts as Templates / Upper ontology alignment schemas.
 
-Layers context merged entities propagate upstream (unfolding) and downstream (folding).
+Identity Encoding: Materialize relationships / equivalences.
 
-Identity Encoding:
+**Formal Grammars:**
 
-**CPPE Embeddings**  
-Index API.
+Outline Grammar (Statement rules / productions, monadic parser) Driven Activation Runtime Behavior modelling.
 
-**FCA / Set Assertion Statements:**  
-(Context, Concept, Role, Occurrence);  
-Concept, Context, Role, Occurrence recursively instance of Set Statements.
-
-Naming Scheme:  
-Name assignment for inferred entities.  
-Registry Mapping of Merge encodings.
+Merge relies on inferred formal grammars (acquired layers domain knowledge) to perform matching and materialization of expanded inferred entailed Statements. 
 
 #### Unfold {#unfold}
 
-Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified representation for publishing back into the Augmentation service.  
-Streams “scan” operation emitting every unfolded Statement.
+Convert layer’s domain view augmented (merged) model message resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Augmentation Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
 
-TODO.
+Streams “scan” operation emitting every unfolded Statement.
 
 ## Augmentation Agents {#augmentation-agents}
 
-What layers consume / produce and how apply, merge, fold, unfold performs on each layer state (graph): TODO. 
+What layers consume / produce and how apply, merge, fold, unfold performs on each layer state graph.
 
 ### Aggregation Service Agent {#aggregation-service-agent}
 
@@ -960,9 +800,15 @@ Base Model Statements:
 Resource : (Resource, Statement, Occurrence, Kind)  
 Statement : (Occurrence, Occurrence, Occurrence, Occurrence)  
 Occurrence : (Occurrence, Statement, Resource, Kind)  
-Kind : (Kind, Resource, Statement, Occurrence)
-
-TODO (CSPOs, CK, SK, PK, OK).
+Kind : (Kind, Resource, Statement, Occurrence)  
+Context : (Context, Statement, Occurrence, Resource)  
+Subject : (Subject, Statement, Occurrence, Resource)  
+Predicate : (Predicate, Statement, Occurrence, Resource)  
+Object : (Object, Statement, Occurrence, Resource)  
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)  
+SubjectKind : (SubjectKind, Subject, Predicate, Object)  
+PredicateKind : (PredicateKind, Predicate, Subject, Object)  
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
 
 **Aggregation domain view:**
 
@@ -973,22 +819,6 @@ Value : (Value, Class, Instance, Attribute)
 
 * Class Statements are Occurrences of Parent Class Statements (Class Context).  
 * Until Class definition context. Instance Containment / Order (occurrence state / temporal? parts) hierarchies.
-
-From Source / Kind Statements:
-
-C : (C, S, P, O)  
-CK : (CK, SK, PK, OK)  
-SK : (SK, S, P, O)  
-PK : (PK, P, S, O)  
-OK : (OK, O, P, S)
-
-Extract Subjects and Objects as attributes value instances of aggregated class / context PK (PredicateKind) reified relationship. Extract Source Statements raw SPO attributes / values.
-
-(CK, S, P, O)  
-(CK, PK, SK, S)  
-(CK, PK, OK, O)
-
-TODO.
 
 **Aggregation Statements Examples:**
 
@@ -1004,8 +834,21 @@ To Aggregated:
 
 #### Aggregation Agent Apply / Fold / Merge / Unfold {#aggregation-agent-apply-/-fold-/-merge-/-unfold}
 
-See: Homoiconic (code as data) approach.  
-TODO.
+**Apply:**  
+Main Agent event loop.
+
+**Fold:**  
+Convert input Augmentation base model unified representation message resources into layer’s domain view model. Convert Base Model RDF / XML serialized messages into corresponding Aggregation Layer Agent domain view model RDF / XML schema via XSLT Templates.
+
+**Merge:**  
+Core Aggregation Layer functional event processing business logic.
+
+Merge relies on inferred formal grammars (acquired layers domain knowledge) to perform matching and materialization of expanded inferred entailed Statements. 
+
+**Unfold:**  
+Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Aggregation Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
+
+See: Homoiconic (code as data) approach.
 
 ### Alignment Service Agent {#alignment-service-agent}
 
@@ -1024,9 +867,15 @@ Base Model Statements:
 Resource : (Resource, Statement, Occurrence, Kind)  
 Statement : (Occurrence, Occurrence, Occurrence, Occurrence)  
 Occurrence : (Occurrence, Statement, Resource, Kind)  
-Kind : (Kind, Resource, Statement, Occurrence)
-
-TODO (CSPOs, CK, SK, PK, OK).
+Kind : (Kind, Resource, Statement, Occurrence)  
+Context : (Context, Statement, Occurrence, Resource)  
+Subject : (Subject, Statement, Occurrence, Resource)  
+Predicate : (Predicate, Statement, Occurrence, Resource)  
+Object : (Object, Statement, Occurrence, Resource)  
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)  
+SubjectKind : (SubjectKind, Subject, Predicate, Object)  
+PredicateKind : (PredicateKind, Predicate, Subject, Object)  
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
 
 **Alignment domain view:**
 
@@ -1039,22 +888,6 @@ Value : (Value, Dimension, Fact, Axis)
 * Dimension Statements are Occurrences of Parent Dimension Statement context..  
 * Until Dimension definition. Facts Containment / Order hierarchies.  
 * Ontology matching, links / attributes prediction: Same Fact value for same Axis different AxisValues.
-
-From Source / Kind Statements:
-
-C : (C, S, P, O)  
-CK : (CK, SK, PK, OK)  
-SK : (SK, S, P, O)  
-PK : (PK, P, S, O)  
-OK : (OK, O, P, S)
-
-Extract Subjects and Objects as attributes value instances of aggregated class / context PK (PredicateKind) reified relationship. Extract Source Statements raw SPO attributes / values.
-
-(CK, S, P, O)  
-(CK, PK, SK, S)  
-(CK, PK, OK, O)
-
-TODO.
 
 **Alignment Statements Examples:**
 
@@ -1072,8 +905,21 @@ To Aligned:
 
 #### Alignment Agent Apply / Fold / Merge / Unfold {#alignment-agent-apply-/-fold-/-merge-/-unfold}
 
-See: Homoiconic (code as data) approach.  
-TODO.
+**Apply:**  
+Main Agent event loop.
+
+**Fold:**  
+Convert input Augmentation base model unified representation message resources into layer’s domain view model. Convert Base Model RDF / XML serialized messages into corresponding Alignment Layer Agent domain view model RDF / XML schema via XSLT Templates.
+
+**Merge:**  
+Core Alignment Layer functional event processing business logic.
+
+Merge relies on inferred formal grammars (acquired layers domain knowledge) to perform matching and materialization of expanded inferred entailed Statements. 
+
+**Unfold:**  
+Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Alignment Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
+
+See: Homoiconic (code as data) approach.
 
 ### Activation Service Agent {#activation-service-agent}
 
@@ -1092,9 +938,15 @@ Base Model Statements:
 Resource : (Resource, Statement, Occurrence, Kind)  
 Statement : (Occurrence, Occurrence, Occurrence, Occurrence)  
 Occurrence : (Occurrence, Statement, Resource, Kind)  
-Kind : (Kind, Resource, Statement, Occurrence)
-
-TODO (CSPOs, CK, SK, PK, OK).
+Kind : (Kind, Resource, Statement, Occurrence)  
+Context : (Context, Statement, Occurrence, Resource)  
+Subject : (Subject, Statement, Occurrence, Resource)  
+Predicate : (Predicate, Statement, Occurrence, Resource)  
+Object : (Object, Statement, Occurrence, Resource)  
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)  
+SubjectKind : (SubjectKind, Subject, Predicate, Object)  
+PredicateKind : (PredicateKind, Predicate, Subject, Object)  
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
 
 **Activation domain view:**
 
@@ -1104,22 +956,6 @@ Role : (Role, Actor, Interaction, Context)
 Actor : (Actor, Interaction, Context, Role)
 
 * Interaction Statements are Occurrences of parent Statement Context.
-
-From Source / Kind Statements:
-
-C : (C, S, P, O)  
-CK : (CK, SK, PK, OK)  
-SK : (SK, S, P, O)  
-PK : (PK, P, S, O)  
-OK : (OK, O, P, S)
-
-Extract Subjects and Objects as attributes value instances of aggregated class / context PK (PredicateKind) reified relationship. Extract Source Statements raw SPO attributes / values.
-
-(CK, S, P, O)  
-(CK, PK, SK, S)  
-(CK, PK, OK, O)
-
-TODO.
 
 **Activation Statements Examples:**
 
@@ -1146,14 +982,24 @@ aCreditInteraction: (:aTransferInteraction, AccountCredit, :destinationAccount, 
 
 aCreditInteraction: (:aTransferInteraction, AccountCredit, :amount, :anAmount)
 
-TODO.
-
 #### Activation Agent Apply / Fold / Merge / Unfold {#activation-agent-apply-/-fold-/-merge-/-unfold}
 
+**Apply:**  
+Main Agent event loop.
+
+**Fold:**  
+Convert input Augmentation base model unified representation message resources into layer’s domain view model. Convert Base Model RDF / XML serialized messages into corresponding Activation Layer Agent domain view model RDF / XML schema via XSLT Templates.
+
+**Merge:**  
+Core Activation Layer functional event processing business logic.  
 Outline Grammar (Statement rules / productions, monadic parser) Driven Activation Runtime Behavior modelling.
 
-See: Homoiconic (code as data) approach.  
-TODO.
+Merge relies on inferred formal grammars (acquired layers domain knowledge) to perform matching and materialization of expanded inferred entailed Statements. 
+
+**Unfold:**  
+Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Activation Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
+
+See: Homoiconic (code as data) approach.
 
 ### Helper Services {#helper-services}
 
@@ -1169,7 +1015,9 @@ Helper Services instances per Augmentation layer. Graphs, FCA Contexts, Embeddin
 
 #### Registry Service {#registry-service}
 
-Registry API Functional Definitions.
+Define Registry Helper API Functional Definitions.
+
+Example: 
 
 class RegistryService
 
@@ -1179,11 +1027,11 @@ class RegistryService
 
 class Graph : Unified API view of Base Model Representations features
 
-TODO
+#### 
 
 #### Naming Service {#naming-service}
 
-Naming API Functional Definitions.
+Define Naming Helper API Functional Definitions.
 
 Formal Grammars / LLM Models.  
 Names Relationships in Contexts / Identity Resolution (NER).  
@@ -1191,11 +1039,9 @@ Representations Rendering / Parsing. Messages Representations.
 
 Outline Grammar (Statement rules / productions, monadic parser) Driven Activation Runtime Behavior modelling.
 
-TODO
-
 #### Index Service {#index-service}
 
-Index API FCA / CPPE / Sets Functional Definitions.
+Define Index Helper API FCA / CPPE / Sets Functional Definitions.
 
 class IndexService
 
@@ -1211,17 +1057,19 @@ class IndexService
 
 class Context : Unified API view of FCA Contexts
 
-TODO
-
 ## Datasources {#datasources}
 
-Special kind of Augmentation Pipeline Layer (publishes / subscribes). TODO.
+Special kind of Augmentation Pipeline Layer (publishes / subscribes).
 
-Raw RDF CSPO URIs Quad Statement Messages Endpoint. Configured to produce configured datasource data and to consume updated Statements synchronizing state. 
+Raw RDF CSPO URIs Quad Statement Messages Endpoint. Configured to produce configured datasource data and to consume updated Statements synchronizing state.
+
+#### State / IO Functional Monadic Approach {#state-/-io-functional-monadic-approach}
+
+TODO. 
 
 ## Dynamic API Endpoints {#dynamic-api-endpoints}
 
-Special kind of Augmentation Pipeline Layer (publishes / subscribes). TODO.
+Special kind of Augmentation Pipeline Layer (publishes / subscribes).
 
 Activation pipeline layer production messages I/O API Facade for rendering Dynamic API Endpoints. Execution Approach: State / Representational Resources Conversation IO.
 
@@ -1255,7 +1103,7 @@ POST /resources/{resource}
 
 TODO.
 
-#### State / IO Functional Monadic Approach {#state-/-io-functional-monadic-approach}
+#### State / IO Functional Monadic Approach {#state-/-io-functional-monadic-approach-1}
 
 TODO.
 
@@ -1410,11 +1258,10 @@ Layered Production Rules Composition:
 
 Formal Grammars Rules Productions for Classification, Matching, Completion, Order / Comparisons and potential Contexts / Interactions Rules Productions.
 
-**Non Terminals:** Kinds  
+**Non Terminals:** Kinds (sets of terminal resources and functional application)  
 **Terminals:** Resources  
-**Production Rules:** Aggregation, Alignment, Activation layers input / source, output / production Statements.  
-**Start Symbol:** (Occurrence, Occurrence, Occurrence, Occurrence):  
-TODO: Refactor class model. Context, Subject, Predicate, Object are the roles in the Statement determined by the Kind of the Occurrence.
+**Production Rules:** Aggregation, Alignment, Activation layers input / source, output / production Statements Kinds inferred.  
+**Start Symbol:** (Occurrence, Occurrence, Occurrence, Occurrence):
 
 **Rules Productions:** Layered Rules Production Statements materialization. Contextualized, until no non-terminals: Non Terminals: Functional Relationships (functional merge).
 
@@ -1940,1216 +1787,6 @@ The three FCA perspectives defined:
 * **Alignment:** discover higher-level conceptual equivalences, structural correspondences, domains/ranges, and relational schemas.  
 * **Activation:** use the inferred conceptual structures as the semantic basis for recognizing valid contexts and interactions.  
 * **Materialization:** convert lattice concepts back into Kinds / Statements so inference becomes persistent knowledge rather than an isolated analytical result.
-
-## XML Model Representation {#xml-model-representation}
-
-TreeGraph for nested Statements structures and stream-processing messages.
-
-**XML Model Representation:** This utilizes a TreeGraph format for handling nested Statements structures. It directly facilitates the execution model by defining the pipeline messages format, enabling the stream-oriented processing, folding, and unfolding of complex, layered message payloads across the augmentation agents.
-
-**Role in the whole objective**
-
-* Serialize a complete nested Statement/Kind structure into a single pipeline message.  
-* Preserve the contextual structure needed for fold/unfold operations.  
-* Support fan-in/fan-out asynchronous agent communication.  
-* Carry inferred production Statements between Aggregation, Alignment, and Activation agents.
-
-RDF / TMRM / FCA / Sets are primarily semantic/computational representations; XML is primarily a structural transport representation for the stream-processing model.
-
-## Representations Summary {#representations-summary}
-
-| Representation | Primary strength | Aggregation | Alignment | Activation | Stream/Persistence role |
-| :---- | :---- | :---- | :---- | :---- | :---- |
-| **RDF** | Graph interchange & querying | Source statement analysis | Graph pattern matching | Knowledge graph substrate | Persistent/source graph |
-| **Sets** | Exact structural algebra | Group/intersect | Equality/inclusion/difference | Candidate collections/state sets | Computational primitive |
-| **TMRM** | Semantic metamodel & identity | Contextual resource classification | Identity/merge/traversal | Context/role graph substrate | Semantic persistence |
-| **FCA** | Concept/lattice inference | Type & attribute inference | Concept/schema matching | Conceptual context recognition | Inference state/materialization |
-| **XML/TreeGraph** | Nested serialization | Carry folded structures | Carry aligned structures | Carry executable structures | Pipeline messaging |
-
-The representations should remain semantically synchronized: an entity represented as a Resource/Occurrence/Statement in the Base Model can be projected into RDF triples/quads, set membership, TMRM subjects and occurrences, FCA contexts/concepts, or serialized TreeGraph messages without becoming a different semantic entity. Each projection exposes operations useful to a particular phase of the augmentation pipeline.
-
-# Appendix: Enterprise Scenario: Cross-System Order-to-Delivery Integration {#appendix:-enterprise-scenario:-cross-system-order-to-delivery-integration}
-
-Consider a global manufacturing enterprise operating four distinct systems:
-
-* **CRM (Salesforce):** Manages customer orders and account leads.  
-* **ERP (SAP S/4HANA):** Handles billing, general ledger, and invoicing.  
-* **SCM / WMS (Manhattan Associates):** Tracks warehouse stock, picking, and shipment logistics.  
-* **Project Management (Jira / Asana):** Tracks customer onboarding and post-sale hardware installation projects.
-
-Without a centralized integration model, bridging these systems requires custom point-to-point ETL pipelines or rigid middleware APIs. Below is a concrete walk-through demonstrating how the **Semantic Streams Augmentation Pipeline** acts as an intra-/inter-application integration facade.
-
-## 1\. Raw Source Data Streams (Datasource Ingestion) {#1.-raw-source-data-streams-(datasource-ingestion)}
-
-The integration facade consumes real-time change-data-capture (CDC) events exported into raw RDF Context-Subject-Predicate-Object (CSPO) Quad Statements across all systems:
-
-\# CRM Event Stream (Salesforce)  
-(:ctx\_CRM, :Customer\_ACME, :placesOrder, :Order\_1001)
-
-\# ERP Event Stream (SAP)  
-(:ctx\_ERP, :Order\_1001, :generatesInvoice, :Invoice\_5001)
-
-\# SCM Event Stream (Manhattan WMS)  
-(:ctx\_SCM, :Order\_1001, :dispatchedIn, :Shipment\_9001)
-
-\# Project Management Event Stream (Jira)  
-(:ctx\_PM, :Order\_1001, :triggersProject, :Project\_7001)
-
-Every entity is assigned a unique Prime Number ID via the Registry Service to enable algebraic graph transformations (CPPE):
-
-* $primeID(:Customer\_ACME)=3$
-
-* $primeID(:placesOrder)=5$
-
-* $primeID(:Order\_1001)=7$
-
-* $primeID(:generatesInvoice)=11$
-
-* $primeID(:Invoice\_5001)=13$
-
-## 2\. Stage 1: Aggregation Service Agent (Data Layer \- Type & Role Inference) {#2.-stage-1:-aggregation-service-agent-(data-layer---type-&-role-inference)}
-
-### Processing & Inference {#processing-&-inference}
-
-The **Aggregation Agent** consumes raw RDF quads from the messaging stream and performs structural type and role inference using Sets intersections, Formal Concept Analysis (FCA), and Contextual Prime Product Embeddings (CPPE).
-
-By analyzing shared attributes and predicates across the raw streams, it infers the underlying **Kinds** (extensional type definitions):
-
-1. **SubjectKind ($SK$):** Groups entities playing a subject role with shared predicates (e.g., :Customer\_ACME as a CustomerSubjectKind).  
-2. **PredicateKind ($PK$):** Grouping of relationship attributes (e.g., :placesOrder and :generatesInvoice aggregated into functional property types).  
-3. **ObjectKind ($OK$):** Grouping of target value types (e.g., :Order\_1001 acting as an OrderObjectKind in CRM and OrderSubjectKind in ERP).  
-4. **ContextKind ($CK$):** Aggregates overall situational contexts (e.g., SalesOrderContextKind).
-
-Raw SPO Quads ──\> \[Aggregation Agent: Fold\] ──\> Property Quad Statements (Kinds)
-
-### Production Output (Property Quad Statements) {#production-output-(property-quad-statements)}
-
-The agent folds raw statements into **Property Quad Statements** and publishes them to the aggregationProductionTopic:
-
-\# Format: (ContextCK, TypeSK, PropertyPK, ValueOK)  
-(:SalesOrderContextKind, :CustomerSubjectKind, :OrderPlacementPredicateKind, :OrderObjectKind)  
-(:BillingContextKind, :OrderSubjectKind, :InvoicingPredicateKind, :InvoiceObjectKind)
-
-## 3\. Stage 2: Alignment Service Agent (Information Layer \- Schema Matching & Identity Resolution) {#3.-stage-2:-alignment-service-agent-(information-layer---schema-matching-&-identity-resolution)}
-
-### Processing & Inference {#processing-&-inference-1}
-
-The **Alignment Agent** consumes Property Quad Statements from the Aggregation Layer. Its primary goals are **identity resolution**, **link completion**, and **n-ary dimensional ordering**:
-
-1. **Identity Resolution via CPPE / TMRM:** The agent calculates the Greatest Common Divisor (GCD) of CPPE prime embeddings and inspects ISO TMRM subject proxies across streams. It recognizes that :Order\_1001 in CRM, ERP, SCM, and PM represents the exact same real-world entity, merging these disparate topic proxies into a unified subject.  
-2. **Dimensional Axis & State Transition Modeling:** It maps sequential business flow transitions (Previous, Current, Next \- PCN) across dimensions:  
-    \$\$\\text{Order Placed (CRM)} \\longrightarrow \\text{Invoiced (ERP)} \\longrightarrow \\text{Shipped (SCM)} \\longrightarrow \\text{Onboarding Started (PM)}\$\$
-
-Property Statements ──\> \[Alignment Agent: Merge & Align\] ──\> Rule Quad Statements
-
-### Production Output (Rule Quad Statements) {#production-output-(rule-quad-statements)}
-
-The agent synthesizes cross-system data into an $N$\-ary reified relationship rule and publishes it to the alignmentProductionTopic:
-
-\# Format: (RelationshipCK, SourceEndSK, MeasurementContextPK, DestinationEndOK)  
-(:OrderToFulfillmentRelationshipCK, :CustomerOrderRoleSK, :FulfillmentTrackingPK, :ProjectOnboardingRoleOK)
-
-This single **Rule Statement** links the origin customer order in Salesforce to the active deployment project in Jira across accounting and warehouse steps.
-
-## 4\. Stage 3: Activation Service Agent (Knowledge Layer \- Use Cases & Behaviors) {#4.-stage-3:-activation-service-agent-(knowledge-layer---use-cases-&-behaviors)}
-
-### Processing & Inference {#processing-&-inference-2}
-
-The **Activation Agent** translates structural rules into executable **DCI (Data, Context, Interaction)** patterns. It identifies active business actors, roles, and executable state transitions:
-
-* **DCI Context ($CK$):** :CustomerOnboardingDCIContext
-
-* **Roles ($SK$ / $OK$):** :AccountManagerRole, :ProjectManagerRole, :SystemIntegratorActor
-
-* **Interactions ($OK$):** :TriggerOnboardingProject, :SyncBillingWithShipment
-
-Rule Statements ──\> \[Activation Agent: Activate & Map\] ──\> Context Quad Statements
-
-### Production Output (Executable Context Quad Statements) {#production-output-(executable-context-quad-statements)}
-
-\# Format: (DCIContextCK, RoleSK, ActorPK, InteractionOK)  
-(:CustomerOnboardingDCIContextCK, :ProjectManagerRoleSK, :JiraSyncActorPK, :InitiateOnboardingInteractionOK)
-
-## 5\. Unified Contexts & Interactions API (Dynamic Endpoint Execution) {#5.-unified-contexts-&-interactions-api-(dynamic-endpoint-execution)}
-
-The framework exposes a dynamic, discoverable API (such as HAL or Model Context Protocol / MCP) based on the activated knowledge statements. External systems or AI agents interact with this unified facade rather than querying individual backends.
-
-### Architectural Summary Table {#architectural-summary-table}
-
-| Phase / Layer | Input Statement Type | Primary Mechanics | Output Statement Type | Backend Impact |
-| :---- | :---- | :---- | :---- | :---- |
-| **Ingestion** | Native DB Events / CDC | RDF Quad Serialization | Raw CSPO Quads | Monitors CRM, ERP, SCM, PM. |
-| **1\. Aggregation** | Raw CSPO Quads | Sets / FCA Lattices / CPPE Modulo ($O(1)$) | Property Quad Statements | Classifies raw entities into Kinds. |
-| **2\. Alignment** | Property Quad Statements | CPPE GCD/LCM, TMRM Identity Merge, PCN Ordering | Rule Quad Statements | Unifies :Order\_1001 across systems. |
-| **3\. Activation** | Rule Quad Statements | DCI Context Mapping, Grammar Productions | Context Quad Statements | Exposes cross-system workflows. |
-| **API / Execution**  | Context Quad Statements | Dynamic HAL / MCP Endpoints | Synchronized Backend Actions | Updates SAP, Jira, Manhattan state. |
-
-### Execution Flow Example {#execution-flow-example}
-
-1. **Triggering an Interaction:** An Account Manager invokes the :InitiateOnboardingInteractionOK endpoint via the dynamic API.  
-2. **State Transition Propagation (Homoiconic Unfold):**  
-   * The pipeline unfolds the Context Statement back into its underlying Rule and Property Statements.  
-   * The state transition product formula evaluates:  
-     $Stat{e}_{new}=Stat{e}_{current}\times primeID(:InitiateOnboarding)$  
-3. **Backend Synchronization:**  
-   * **SCM (Manhattan):** Updates shipment status to DELIVERED.  
-   * **ERP (SAP):** Updates invoice status from PENDING\_DELIVERY to READY\_TO\_BILL.  
-   * **PM (Jira):** Creates and assigns the customer onboarding project sprint automatically.
-
-The underlying enterprise applications remain in sync with the integration facade's state flows, operating continuously while the framework provides a single, unified interaction view for all cross-application workflows.
-
-# Appendix: Use Case Discovery and Unified Facade {#appendix:-use-case-discovery-and-unified-facade}
-
-The objective of the Semantic Streams Augmentation framework is not only to integrate heterogeneous datasource models, but to discover higher-level **Contexts and Interactions** that can be exposed as a unified facade over the integrated applications. The source applications remain operational and are synchronized with inferred knowledge and state changes, while the framework provides an integrated semantic and interaction view across their boundaries.
-
-A **Use Case** can therefore be regarded as an inferred `ContextKind` whose participating Resources acquire application-specific `Role`, `Actor` and `Interaction` meanings. Use Case discovery is the process of deriving these higher-level structures from the Property and Rule Statements produced by the Aggregation and Alignment layers.
-
-## Use Case Discovery Pipeline {#use-case-discovery-pipeline}
-
-The discovery process follows the same three-layer Augmentation Pipeline:
-
-Datasource Statements  
-        │  
-        ▼  
-    Aggregation  
-        │  
-        │  Resource / Kind inference  
-        ▼  
-Property Statements  
-        │  
-        ▼  
-     Alignment  
-        │  
-        │  Identity / relationship /  
-        │  dimensional / ordering inference  
-        ▼  
-Rule Statements  
-        │  
-        ▼  
-     Activation  
-        │  
-        │  Context / Role /  
-        │  Actor / Interaction inference  
-        ▼  
-Context Statements  
-        │  
-        ▼  
-Unified Integration Facade
-
-This corresponds to the existing Agent model in which Aggregation consumes raw RDF CSPO Statements and produces Property Statements, Alignment consumes those Property Statements and produces Rule Statements, and Activation consumes the aligned information and produces Context Statements.
-
-The key distinction is that the output of the pipeline is not necessarily another representation of one datasource. It can be a **new, inferred interaction model spanning several datasources and applications**.
-
-## Intra-Application Use Case Discovery {#intra-application-use-case-discovery}
-
-An intra-application Use Case is inferred when resources belonging to different subsystems of the same application can be connected through shared identities, Kinds, relationships and state transitions.
-
-For example, an enterprise application may contain independent:
-
-Human Resources  
-Payroll  
-Directory  
-Access Control
-
-datasources.
-
-Their source Statements may independently describe:
-
-HR.Employee  
-Payroll.EmployeeAccount  
-Directory.Person  
-AccessControl.Role
-
-Although their source schemas differ, Aggregation can identify recurring Resource Occurrences and infer Kinds such as:
-
-EmployeeSubjectKind  
-DepartmentObjectKind  
-EmploymentRelationshipPredicateKind  
-EmployeeRoleSubjectKind
-
-The current Aggregation model already demonstrates this type of inference for employment, transforming raw `(Context, Subject, Predicate, Object)` Statements into Context, Subject, Predicate and Object Kinds and then into a higher-level Property Statement.
-
-Alignment can subsequently infer relationships between the independently modeled entities:
-
-HR.Employee  
-     │  
-     ├── Directory.Person  
-     │  
-     ├── Payroll.EmployeeAccount  
-     │  
-     └── AccessControl.EmployeeRole
-
-The resulting semantic graph can therefore represent a higher-level concept such as:
-
-Employee  
-    ├── identity  
-    ├── employment  
-    ├── compensation  
-    └── accessRole
-
-without requiring the underlying applications to share their internal data models.
-
-Activation can then recognize a Context such as:
-
-EmployeeLifecycle
-
-with Roles and Interactions such as:
-
-Roles:  
-    Employee  
-    HRAdministrator  
-    PayrollSystem  
-    AccessControlSystem
-
-Interactions:  
-    createEmployee  
-    assignRole  
-    updateCompensation  
-    activateAccess  
-    terminateEmployee
-
-The Activation layer is explicitly modeled around Contexts, Roles, Actors and Interactions.
-
-The resulting facade can consequently expose an interaction-oriented API:
-
-GET  /employees/{id}  
-GET  /employees/{id}/employment  
-GET  /employees/{id}/role  
-POST /employees/{id}/change-role  
-POST /employees/{id}/terminate
-
-The endpoint does not have to correspond one-to-one with an underlying application endpoint. Its implementation can traverse the inferred semantic structures and invoke the appropriate underlying Resources or application services.
-
-## Inter-Application Use Case Discovery {#inter-application-use-case-discovery}
-
-An inter-application Use Case extends the same mechanism across independently managed applications.
-
-For example:
-
-CRM  
-    Customer  
-    Opportunity
-
-ERP  
-    Account  
-    Invoice  
-    Payment
-
-Support  
-    Customer  
-    ServiceCase
-
-The applications may use different identifiers, schemas and relationship structures to describe overlapping domain entities.
-
-Aggregation first derives their local Kinds:
-
-CRM.CustomerSubjectKind  
-ERP.AccountSubjectKind  
-Support.CustomerSubjectKind
-
-OpportunityPredicateKind  
-InvoicePredicateKind  
-PaymentPredicateKind  
-ServiceCasePredicateKind
-
-Alignment then attempts to establish equivalence, analogy or relational correspondence between these structures.
-
-A possible result is:
-
-CRM.Customer  
-      │  
-      ├────────── ERP.Account  
-      │  
-      └────────── Support.Customer
-
-with additional relationships:
-
-Customer ── hasOpportunity ──\> Opportunity  
-Customer ── hasInvoice ──────\> Invoice  
-Customer ── hasPayment ──────\> Payment  
-Customer ── hasCase ─────────\> ServiceCase
-
-The important result is not simply a union of the three source graphs. Alignment produces a semantic structure in which the different source representations become occurrences of a common integrated model.
-
-The proposal explicitly identifies identity resolution and merging as a central requirement, while preserving provenance and contextual information when the same underlying subject occurs in multiple streams.
-
-Activation can then derive a higher-level:
-
-CustomerServiceContext
-
-with:
-
-Roles:  
-    Customer  
-    SalesRepresentative  
-    BillingAgent  
-    SupportAgent
-
-Actors:  
-    CRM  
-    ERP  
-    Support
-
-Interactions:  
-    viewCustomer  
-    createOpportunity  
-    issueInvoice  
-    recordPayment  
-    openServiceCase
-
-The unified facade could consequently expose:
-
-GET  /customers/{id}  
-GET  /customers/{id}/opportunities  
-GET  /customers/{id}/billing  
-GET  /customers/{id}/service-cases  
-POST /customers/{id}/open-service-case
-
-The important property is that these endpoints are derived from the **integrated semantic Context**, rather than being a static aggregation of three application APIs.
-
-## Use Case as an Inferred Semantic Contract {#use-case-as-an-inferred-semantic-contract}
-
-A discovered Use Case can be represented as a semantic contract consisting of:
-
-Context  
-    Roles  
-        Actors  
-            Interactions  
-                Preconditions  
-                State  
-                Results  
-                Transitions
-
-The Base Model provides the primitive structure from which this contract can be represented using Resources, Occurrences and Statements. Kinds then classify recurring structures, while Rule Statements express the relationships that connect them.
-
-For example:
-
-(CustomerOnboardingContext,  
- CustomerRole,  
- CreateCustomerInteraction,  
- Customer)
-
-can represent a contextual interaction rather than merely an entity relationship.
-
-This follows the document's progression from raw CSPO Statements, through Kinds and Property Statements, to Rule Statements and finally Context Statements.
-
-## Use Case Discovery from Dimensional and State Structures {#use-case-discovery-from-dimensional-and-state-structures}
-
-Use Case discovery can also exploit the dimensional features proposed in the model.
-
-The specification describes relationships in terms of axes, ordering and Previous/Current/Next state structures, for example:
-
-(Unemployed, Employment, Employee)
-
-(Junior, Promotion, Senior)
-
-(Single, Marriage, Married)  
-(Married, Divorce, Divorced)
-
-These structures can be interpreted as generalized state-transition patterns.
-
-Consequently, Activation can discover not only static contexts but **behavioral contexts**.
-
-For example:
-
-EmployeeOnboarding
-
-Previous:  
-    Applicant
-
-Interaction:  
-    Hire
-
-Current:  
-    Employee
-
-Next:  
-    ActiveEmployee
-
-or:
-
-OrderFulfillment
-
-Previous:  
-    CreatedOrder
-
-Interaction:  
-    Fulfill
-
-Current:  
-    FulfilledOrder
-
-Next:  
-    ShippedOrder
-
-Such patterns allow the facade to expose transitions rather than merely CRUD operations:
-
-POST /orders/{id}/fulfill  
-POST /orders/{id}/ship  
-POST /employees/{id}/activate
-
-The interaction is therefore the semantic representation of a state transition across one or more underlying applications.
-
-## Composite Interactions {#composite-interactions}
-
-An especially important case is an Interaction whose execution spans several applications.
-
-For example:
-
-CustomerOnboarding
-
-may be inferred as:
-
-createCustomer  
-    ↓  
-verifyIdentity  
-    ↓  
-evaluateEligibility  
-    ↓  
-createAccount  
-    ↓  
-activateAccount
-
-where different steps belong to different underlying applications.
-
-The integration facade exposes:
-
-POST /customer-onboarding
-
-while the Activation layer resolves the contextual execution path:
-
-CRM  
-  └── createCustomer
-
-Identity Service  
-  └── verifyIdentity
-
-Compliance  
-  └── evaluateEligibility
-
-ERP  
-  └── createAccount
-
-Access / Service Platform  
-  └── activateAccount
-
-The semantic graph therefore becomes the intermediary between **what the integrated system means** and **how its constituent applications implement it**.
-
-This follows the proposal's “code as data” idea: Resources, Statements and Kinds can be applied as templates, transformations and functional compositions, with merge, fold and unfold providing the stream-processing mechanism.
-
-## Unified Read Facade and Unified Interaction Facade {#unified-read-facade-and-unified-interaction-facade}
-
-It is useful to distinguish two levels of facade.
-
-### Unified Resource Facade {#unified-resource-facade}
-
-Provides integrated views of Resources:
-
-/customer/{id}  
-/employee/{id}  
-/order/{id}  
-/product/{id}
-
-These are primarily graph traversal and information integration operations.
-
-### Unified Interaction Facade {#unified-interaction-facade}
-
-Provides contextual operations:
-
-/customer-onboarding  
-/order-fulfillment  
-/employee-change-role  
-/customer-service
-
-These are Activation-level operations whose semantics are defined by Contexts, Roles, Actors, Interactions and state transitions.
-
-This distinction is important because the document's final API concept is explicitly centered on activated Contexts and Interactions, with interfaces rendered over contextual behaviors and role executions.
-
-## Traceability from Facade Interaction to Datasources {#traceability-from-facade-interaction-to-datasources}
-
-Every inferred facade operation should remain traceable to the Statements and Kinds from which it was derived.
-
-For example:
-
-POST /customer-onboarding  
-        │  
-        ▼  
-CustomerOnboardingContext  
-        │  
-        ├── CreateCustomerRule  
-        ├── VerifyIdentityRule  
-        ├── CreateAccountRule  
-        └── ActivateAccountRule  
-                │  
-                ▼  
-        source Statements  
-                │  
-        ┌──┼─────┐  
-        ▼       ▼        ▼  
-       CRM   Identity   ERP
-
-This preserves the central property of the proposal that inferred knowledge is materialized into Statements and propagated through the same stream processing architecture as source knowledge. The pipeline can merge new information with previously known and inferred Statements and then fold or unfold it as required.
-
-The facade is therefore not a black-box orchestration layer. Its operations can be understood as **materialized semantic executions derived from the graph**.
-
-## Datasource Synchronization {#datasource-synchronization}
-
-A write through the unified facade can follow the reverse direction:
-
-Facade Interaction  
-       │  
-       ▼  
-Activation Rule  
-       │  
-       ▼  
-Semantic State Change  
-       │  
-       ▼  
-Underlying Resource Application  
-       │  
-       ├── Application A  
-       ├── Application B  
-       └── Application C
-
-The resulting source changes generate new Statements, which re-enter the augmentation pipeline and can update the inferred graph.
-
-This creates a feedback loop:
-
-Sources  
-   ↓  
-Semantic Augmentation  
-   ↓  
-Unified Facade  
-   ↓  
-Interaction  
-   ↓  
-Source State Change  
-   ↓  
-New Statements  
-   └──────────────→ Semantic Augmentation
-
-This is consistent with the proposal's stated intention that the underlying applications remain operational while reflecting changes made through the integration mechanisms.
-
-## Facade Generation Principle {#facade-generation-principle}
-
-The unified facade can therefore be viewed as a projection of the activated semantic graph:
-
-Resources  
-    ↓  
-Occurrences  
-    ↓  
-Statements  
-    ↓  
-Kinds  
-    ↓  
-Property Statements  
-    ↓  
-Rule Statements  
-    ↓  
-Contexts / Roles / Actors / Interactions  
-    ↓  
-Unified Integration Facade
-
-The facade is **not another independent domain model**. It is an executable projection of the knowledge inferred by the Augmentation Pipeline.
-
-## Relationship to Implementation Techniques {#relationship-to-implementation-techniques}
-
-The different implementation techniques can contribute at different points in this discovery process:
-
-RDF / TMRM  
-    → graph representation, identity, traversal
-
-Sets  
-    → exact matching, union/intersection/difference
-
-FCA  
-    → concept, Kind and relational-schema inference
-
-CPPE  
-    → contextual numerical identity, similarity and traversal
-
-Dimensional Features  
-    → axes, ordering and state transitions
-
-Formal Grammars  
-    → executable Context/Interaction productions
-
-ML / LLMs  
-    → candidate classification, alignment and behavioral inference
-
-DIDs / Registry  
-    → distributed Resource and service identity
-
-MCP / APIs  
-    → external discovery and invocation of activated capabilities
-
-All of these mechanisms ultimately converge on the same Base Model and the same Aggregation → Alignment → Activation flow rather than producing independent integration artifacts. The proposal explicitly describes the Helper Services as providing functional APIs over the Base Model and allowing techniques such as FCA, CPPE, RDF inference, Sets and ML/LLMs to participate in a common `Resource::apply` composition model.
-
-## Resulting architecture {#resulting-architecture}
-
-The overall result can be summarized as:
-
-         Heterogeneous Applications  
-        ┌─────┬─────┬─────┐  
-        │ App A  │ App B  │  App C  │  
-        └───┬────┴───┬────┘  
-                  │           │        │  
-            └─────┼──────┘  
-                     ▼  
-              Source Statements  
-                     ▼  
-                Aggregation  
-                     ▼  
-              Property / Kinds  
-                     ▼  
-                 Alignment  
-                     ▼  
-              Rules / Relations  
-                     ▼  
-                 Activation  
-                     ▼  
-        Contexts / Roles / Actors /  
-             Interactions  
-                     ▼  
-          Unified Integration Facade  
-                     │  
-          ┌──────────┴──────────┐  
-          ▼                                                    ▼  
-     Unified Views                    Executable Interactions  
-          │                          │  
-          └──────────┬──────────┘  
-                                     ▼  
-                      Source State Updates
-
-This gives the proposal a concrete interpretation of its central idea: **the system does not merely integrate application data; it discovers and exposes the interactions that become meaningful when those applications are viewed as one semantic system.**
-
-**Intra-application use case:** inferred by connecting multiple subsystems/datasources belonging to the same application.
-
-**Inter-application use case:** inferred by aligning corresponding concepts and relationships across different applications.
-
-The following examples are extensions of the proposal rather than use cases explicitly specified in the document.
-
-## 1\. Intra-application: Employee lifecycle facade {#1.-intra-application:-employee-lifecycle-facade}
-
-Imagine one organization's HR application has:
-
-`Employee DB` → employees, positions  
- `Payroll DB` → salary/payroll records  
- `Directory API` → identities, departments  
- `Access-control system` → roles and permissions
-
-The proposal could infer that all four are describing overlapping Resources and occurrences of the same employee.
-
-### What Aggregation discovers {#what-aggregation-discovers}
-
-The Aggregation layer could derive Kinds such as:
-
-`EmployeeSubjectKind`  
-`DepartmentObjectKind`  
-`EmploymentRelationshipPredicateKind`  
-`SalaryMeasurementPredicateKind`  
-`EmployeeContextKind`
-
-This is very close to the employment example already in the document, where raw `(C,S,P,O)` statements become Context/Subject/Predicate/Object Kinds and then a property statement such as an employment relationship.
-
-### What Alignment discovers {#what-alignment-discovers}
-
-It could then recognize structures such as:
-
-`HR.employee → Directory.person`
-
-and
-
-`HR.position → AccessControl.role`
-
-and infer relationships such as:
-
-`Employee --hasCurrentRole--> Role`
-
-even when the source systems use different identifiers or intermediate structures.
-
-The document's Alignment layer is explicitly intended for ontology matching, links, attributes, dimensional relationships and ordering.
-
-### What Activation exposes {#what-activation-exposes}
-
-The resulting facade might expose:
-
-GET  /employees/{id}  
-GET  /employees/{id}/employment  
-GET  /employees/{id}/current-role  
-GET  /employees/{id}/compensation  
-POST /employees/{id}/change-role
-
-The important point is that `/employees/{id}/current-role` would not necessarily correspond to one backend endpoint. The facade could derive the answer by traversing the integrated semantic graph and then invoke the appropriate underlying system when a state-changing interaction is requested.
-
-That is consistent with the document's idea of dynamic endpoints over Activation-generated Contexts, Interactions, roles and behaviors.
-
-## 2\. Intra-application: Order fulfillment facade {#2.-intra-application:-order-fulfillment-facade}
-
-Consider an application consisting of:
-
-`Order Management`  
-`Inventory`  
-`Warehouse`  
-`Shipping`
-
-Internally they might have quite different models:
-
-Order  
-  contains OrderLine
-
-Inventory  
-  reserves SKU
-
-Warehouse  
-  picks Package
-
-Shipping  
-  creates Shipment
-
-### Aggregation {#aggregation}
-
-The framework could infer Kinds around:
-
-Customer  
-Order  
-OrderLine  
-Product  
-InventoryReservation  
-Package  
-Shipment
-
-and recurring relationships such as:
-
-Order \--contains--\> Product  
-Product \--reservedBy--\> Order  
-Order \--fulfilledBy--\> Package  
-Package \--shippedAs--\> Shipment
-
-### Alignment {#alignment}
-
-The interesting inference is that these are not independent concepts but stages of one larger relationship:
-
-Order  
-  → Reservation  
-  → Fulfillment  
-  → Shipment
-
-The dimensional machinery in the document is suited to expressing these as ordered states/transitions, including Previous/Current/Next structures.
-
-### Activation {#activation}
-
-The unified facade could expose a business-level interaction:
-
-Order.fulfill()
-
-rather than forcing a client to know that fulfilling the order requires:
-
-Inventory.reserve()  
-Warehouse.createPick()  
-Warehouse.confirmPack()  
-Shipping.createShipment()
-
-In the proposal's terms, the interaction becomes an inferred Context/Role/Actor/Interaction structure, while the underlying services remain separate.
-
-## 3\. Inter-application: Customer 360 facade {#3.-inter-application:-customer-360-facade}
-
-Now consider two independent applications:
-
-**CRM**
-
-Customer  
-Account  
-Contact  
-Opportunity
-
-**Billing**
-
-Account  
-Invoice  
-Payment
-
-Possibly also:
-
-**Support**
-
-Customer  
-Case  
-Ticket
-
-### Aggregation {#aggregation-1}
-
-Each datasource independently produces its own Kinds.
-
-For example:
-
-CRM.Customer  
-Billing.Account  
-Support.Customer
-
-may have different schemas but overlapping occurrence structures.
-
-### Alignment {#alignment-1}
-
-The Alignment layer could discover a correspondence like:
-
-CRM.Customer  
-      ↕  
-Billing.Account  
-      ↕  
-Support.Customer
-
-and merge those identities into one canonical Resource while retaining provenance/context from each datasource.
-
-Identity and merging are explicitly part of the proposed graph infrastructure.
-
-It could then infer a broader relationship:
-
-Customer  
- ├── hasOpportunity  
- ├── hasInvoice  
- ├── hasPayment  
- └── hasSupportCase
-
-### Unified facade {#unified-facade}
-
-A client could ask:
-
-GET /customers/{id}
-
-and receive a semantic aggregate assembled from all three applications.
-
-More interestingly:
-
-GET /customers/{id}/360
-
-could be an **Activation-generated Context** rather than a static CRUD resource.
-
-The distinction matters: the facade represents the **integrated context** rather than exposing three application schemas side by side.
-
-## 4\. Inter-application: University ↔ employment ecosystem {#4.-inter-application:-university-↔-employment-ecosystem}
-
-This one is especially close to examples already present in the document.
-
-Suppose there are:
-
-**University system**
-
-Student  
-Program  
-Course  
-Degree
-
-**HR system**
-
-Employee  
-Employer  
-Position
-
-The proposal already gives the conceptual example:
-
-> Employee is to Employer in a WorkRelationship as Student is to School in a StudentshipRelationship.
-
-That appears in the dimensional/alignment discussion.
-
-### Aggregation {#aggregation-2}
-
-The framework could derive:
-
-EmployeeSubjectKind  
-EmployerObjectKind  
-WorkRelationshipPredicateKind
-
-StudentSubjectKind  
-SchoolObjectKind  
-StudentshipRelationshipPredicateKind
-
-### Alignment {#alignment-2}
-
-It could infer an analogy such as:
-
-Employee : Employer  
-     ≈  
-Student  : School
-
-That does not mean the two concepts are identical. Rather, their **relational roles are structurally analogous**.
-
-This is exactly the type of dimensional relationship the proposal is trying to materialize through PredicateKinds, axes and comparison encodings.
-
-### Activation {#activation-1}
-
-That could support an interaction such as:
-
-Student.graduate()  
-       ↓  
-EligibleForEmployment  
-       ↓  
-Employee.onboard()
-
-The university and HR applications could remain independent while the integration facade exposes an organization-level workflow.
-
-## 5\. Inter-application: Product-to-service lifecycle {#5.-inter-application:-product-to-service-lifecycle}
-
-Imagine:
-
-**PLM**
-
-Product  
-Part  
-Revision
-
-**ERP**
-
-Product  
-PurchaseOrder  
-Supplier
-
-**Field Service**
-
-InstalledAsset  
-ServiceTicket  
-Technician
-
-The semantic graph could discover that:
-
-PLM.ProductRevision  
-      ↓  
-ERP.Product  
-      ↓  
-FieldService.InstalledAsset
-
-represents different contextual occurrences of what is effectively the same domain Resource.
-
-### Alignment features {#alignment-features}
-
-This is where the combination of **FCA \+ CPPE \+ dimensional comparison** becomes interesting.
-
-FCA can detect common structural concepts, while CPPE provides numerical contextual signatures for comparison and indexing. The document explicitly proposes FCA for classification/schema inference and CPPE for deterministic contextual similarity and relational inference.
-
-### Unified facade {#unified-facade-1}
-
-Instead of exposing:
-
-GET /plm/products/...  
-GET /erp/products/...  
-GET /field-service/assets/...
-
-the integration layer could expose:
-
-GET /products/{id}  
-GET /products/{id}/revisions  
-GET /products/{id}/installed-assets  
-GET /products/{id}/service-history
-
-The semantic layer determines which underlying datasource supplies each portion.
-
-## 6\. Inter-application: Lead → Customer → Contract → Service {#6.-inter-application:-lead-→-customer-→-contract-→-service}
-
-This is a good example of an **end-to-end use case discovered across application boundaries**.
-
-Suppose:
-
-`Marketing` owns Leads  
-`CRM` owns Customers  
-`ERP` owns Contracts  
-`Support` owns Service Cases
-
-The applications do not necessarily share a unified model.
-
-The semantic pipeline could discover:
-
-Lead  
-  ↓  
-Customer  
-  ↓  
-Contract  
-  ↓  
-ServiceRelationship
-
-and potentially a higher-level Context:
-
-CustomerLifecycle
-
-### Aggregation {#aggregation-3}
-
-Infer the different entity and relationship Kinds.
-
-### Alignment {#alignment-3}
-
-Resolve:
-
-Marketing.Lead.person  
-CRM.Customer.person  
-ERP.Contract.account  
-Support.Case.account
-
-into a coherent network of Resources.
-
-### Activation {#activation-2}
-
-Expose interactions such as:
-
-customer.convertLead()  
-customer.activateContract()  
-customer.openServiceCase()
-
-The important shift is that the facade operates at the level of **business interactions**, while the underlying applications remain implementation-specific.
-
-## 7\. Inter-application: Finance reconciliation {#7.-inter-application:-finance-reconciliation}
-
-Consider:
-
-**Sales**
-
-Order  
-OrderTotal  
-Customer
-
-**Billing**
-
-Invoice  
-InvoiceTotal  
-Account
-
-**Payments**
-
-Payment  
-Settlement  
-Account
-
-The framework could infer a common financial process:
-
-Order  
-  → Invoice  
-  → Payment  
-  → Settlement
-
-### Alignment {#alignment-4}
-
-Structural matching could discover:
-
-Sales.Customer  
-      ≈  
-Billing.Account  
-      ≈  
-Payments.Account
-
-and dimensional relationships between:
-
-OrderTotal  
-InvoiceTotal  
-PaymentAmount
-
-### Activation {#activation-3}
-
-The integration facade could expose:
-
-GET  /orders/{id}/financial-status  
-GET  /customers/{id}/outstanding-balance  
-POST /orders/{id}/settle
-
-The last interaction could activate actions across multiple systems rather than simply reading data.
-
-This fits the proposal particularly well because Activation is intended to move from aligned information into **Contexts, Roles, Actors and Interactions**.
-
-## 8\. A more interesting class: inferred "composite" interactions {#8.-a-more-interesting-class:-inferred-"composite"-interactions}
-
-The most powerful facade feature, conceptually, may not be CRUD aggregation at all.
-
-Suppose the graph has inferred:
-
-Context:  
-    CustomerOnboarding
-
-Roles:  
-    Applicant  
-    SalesRepresentative  
-    ComplianceOfficer
-
-Actors:  
-    Customer  
-    CRM  
-    IdentityService  
-    ComplianceSystem  
-    ERP
-
-Interactions:  
-    createCustomer  
-    verifyIdentity  
-    evaluateCompliance  
-    createAccount  
-    activateAccount
-
-The facade could expose a single contextual interaction:
-
-POST /customer-onboarding
-
-whose implementation traverses the inferred interaction graph.
-
-The proposal's Activation model is explicitly about discovering **Contexts (Use Cases), Roles, Actors and Interactions**, rather than merely aggregating records.
-
-That makes the facade concept much richer:
-
-> **Data facade:** “give me the integrated customer.”  
-> **Interaction facade:** “perform the customer onboarding context.”
-
-The latter is much closer to the stated objective.
-
-### How the pipeline would infer these use cases {#how-the-pipeline-would-infer-these-use-cases}
-
-A useful mental model is:
-
-Datasource A ─┐  
-Datasource B ─┼─→ RDF CSPO Statements  
-Datasource C ─┘  
-                    │  
-                    ▼  
-             ┌────────┐  
-             │  Aggregation │  
-             └────────┘  
-                    │  
-             Resource / Kind  
-             inference  
-                    │  
-                    ▼  
-             ┌────────┐  
-             │  Alignment   │  
-             └────────┘  
-                    │  
-          identity / relationship /  
-          dimensional alignment  
-                    │  
-                    ▼  
-             ┌───────┐  
-             │  Activation  │  
-             └───────┘  
-                    │  
-           Context / Role /  
-           Actor / Interaction  
-                    │  
-                    ▼  
-          Unified Integration  
-                Facade
-
-This corresponds closely to the defined Agent flow:
-
-**Raw RDF → Aggregation Property Statements → Alignment Rule Statements → Activation Context Statements.**
-
-And because the agents operate through merging, folding and unfolding, an inferred higher-level interaction can potentially be traced back to the lower-level Statements that produced it.
-
-### What the unified facade could actually expose {#what-the-unified-facade-could-actually-expose}
-
-I would group the resulting facade features into five categories.
-
-| Facade capability | Example |
-| ----- | ----- |
-| **Unified Resources** | `/customers/{id}` combines CRM \+ Billing \+ Support |
-| **Unified Relationships** | `/employees/{id}/current-role` traverses HR \+ Directory \+ Access Control |
-| **Derived views** | `/orders/{id}/fulfillment-status` |
-| **Contextual queries** | `/customers/{id}/financial-status` |
-| **Executable interactions** | `POST /customer-onboarding`, `POST /employees/{id}/change-role` |
-
-The last category is the architectural payoff: the dynamic API section describes rendering interfaces over **Contexts, Interactions, behaviors, states and role executions**, rather than simply mirroring backend APIs.
 
 # Appendix: ChatGPT Conversation {#appendix:-chatgpt-conversation}
 
