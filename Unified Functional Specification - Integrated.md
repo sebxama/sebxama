@@ -146,6 +146,8 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [5.5.1 Recognition and derivation](#5.5.1-recognition-and-derivation)
 
+[5.5.2 Descriptive inference and bounded generative derivation](#5.5.2-descriptive-inference-and-bounded-generative-derivation)
+
 [5.6 Grammar operations](#5.6-grammar-operations)
 
 [5.7 Supported grammar approaches](#5.7-supported-grammar-approaches)
@@ -248,6 +250,26 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [12.2 Generative grammar](#12.2-generative-grammar)
 
+[12.3 Bounded generative derivation of possible Statements under layer-specific domain grammars](#12.3-bounded-generative-derivation-of-possible-statements-under-layer-specific-domain-grammars)
+
+[12.3.1 Layer-specific generative grammar](#12.3.1-layer-specific-generative-grammar)
+
+[12.3.2 Domain-view-scoped generation](#12.3.2-domain-view-scoped-generation)
+
+[12.3.3 Generative derivation model](#12.3.3-generative-derivation-model)
+
+[12.3.4 Generation bounds and layer-specific admissibility constraints](#12.3.4-generation-bounds-and-layer-specific-admissibility-constraints)
+
+[12.3.5 Grounding and semantic meaningfulness](#12.3.5-grounding-and-semantic-meaningfulness)
+
+[12.3.6 Production selection and constrained expansion](#12.3.6-production-selection-and-constrained-expansion)
+
+[12.3.7 Candidate evaluation and selection](#12.3.7-candidate-evaluation-and-selection)
+
+[12.3.8 Derivation, merge, unfolding, and materialization](#12.3.8-derivation,-merge,-unfolding,-and-materialization)
+
+[12.3.9 Feedback into descriptive and generative grammars](#12.3.9-feedback-into-descriptive-and-generative-grammars)
+
 [13\. Grammar Evolution and Lifecycle](#13.-grammar-evolution-and-lifecycle)
 
 [14\. Mathematical and Computational Foundations](#14.-mathematical-and-computational-foundations)
@@ -302,11 +324,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [17.1.2 Streaming Agents Augmentation Pipeline](#17.1.2-streaming-agents-augmentation-pipeline)
 
-[17.1.3 Messaging Infrastructure](#27.4-messaging-pipeline)
-
-[17.1.3.1 Base Model Messages Format Representation](#27.4.1-base-model-messages-format-representation)
-
-[17.2 Fold, merge, and unfold](#17.2-fold,-merge,-and-unfold)
+[17.2 Layers Apply, Fold, Merge, and Unfold](#17.2-layers-apply,-fold,-merge,-and-unfold)
 
 [17.3 Resources Activation](#17.3-resources-activation)
 
@@ -334,21 +352,39 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [17.8.2 Aggregation Layer Service Agent](#17.8.2-aggregation-layer-service-agent)
 
-[17.8.2.1 Aggregation Domain Model View (Upper Grammar)](#17.8.2.1-aggregation-domain-model-view-\(upper-grammar\))
-
 [17.8.2.2 Aggregation Agent Apply / Fold / Merge / Unfold](#17.8.2.2-aggregation-agent-apply-/-fold-/-merge-/-unfold)
+
+[17.8.2.2.1 Apply](#17.8.2.2.1-apply)
+
+[17.8.2.2.2 Fold — Base Model Transformation, Grammar Induction and Recognition](#17.8.2.2.2-fold-—-base-model-transformation,-grammar-induction-and-recognition)
+
+[17.8.2.2.3 Merge — Generative Structural Derivation and Aggregation](#17.8.2.2.3-merge-—-generative-structural-derivation-and-aggregation)
+
+[17.8.2.2.4 Unfold — Aggregation Result Projection to the Base Model](#17.8.2.2.4-unfold-—-aggregation-result-projection-to-the-base-model)
 
 [17.8.3 Alignment Service Agent](#17.8.3-alignment-service-agent)
 
-[17.8.3.1 Alignment Agent Domain Model View (Upper Grammar)](#17.8.3.1-alignment-agent-domain-model-view-\(upper-grammar\))
-
 [17.8.3.2 Alignment Agent Apply / Fold / Merge / Unfold](#17.8.3.2-alignment-agent-apply-/-fold-/-merge-/-unfold)
+
+[17.8.3.2.1 Apply](#17.8.3.2.1-apply)
+
+[17.8.3.2.2 Fold — Dimensional View Transformation, Grammar Induction and Recognition](#17.8.3.2.2-fold-—-dimensional-view-transformation,-grammar-induction-and-recognition)
+
+[17.8.3.2.3 Merge — Generative Alignment, Dimensional Derivation and Semantic Translation](#17.8.3.2.3-merge-—-generative-alignment,-dimensional-derivation-and-semantic-translation)
+
+[17.8.3.2.4 Unfold — Alignment Result Projection to the Base Model](#17.8.3.2.4-unfold-—-alignment-result-projection-to-the-base-model)
 
 [17.8.4 Activation Service Agent](#17.8.4-activation-service-agent)
 
-[17.8.4.1 Activation Agent Domain Model View (Upper Grammar)](#17.8.4.1-activation-agent-domain-model-view-\(upper-grammar\))
-
 [17.8.4.2 Activation Agent Apply / Fold / Merge / Unfold](#17.8.4.2-activation-agent-apply-/-fold-/-merge-/-unfold)
+
+[17.8.4.2.1 Apply](#17.8.4.2.1-apply)
+
+[17.8.4.2.2 Fold — Behavioral View Transformation, Grammar Induction and Recognition](#17.8.4.2.2-fold-—-behavioral-view-transformation,-grammar-induction-and-recognition)
+
+[17.8.4.2.3 Merge — Generative Behavioral Derivation and State Materialization](#17.8.4.2.3-merge-—-generative-behavioral-derivation-and-state-materialization)
+
+[17.8.4.2.4 Unfold — Activation Result Projection to the Base Model](#17.8.4.2.4-unfold-—-activation-result-projection-to-the-base-model)
 
 [17.8.5 Helper Services](#17.8.5-helper-services)
 
@@ -549,6 +585,10 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 [27.2 Stream topics and agents](#27.2-stream-topics-and-agents)
 
 [27.3 Reliability requirements](#27.3-reliability-requirements)
+
+[27.4 Messaging Pipeline](#27.4-messaging-pipeline)
+
+[27.4.1 Base Model Messages Format Representation](#27.4.1-base-model-messages-format-representation)
 
 [28\. Datasources, registry, naming, and indexing](#28.-datasources,-registry,-naming,-and-indexing)
 
@@ -1673,6 +1713,16 @@ derive(match, grammar, context) -> Result
 
 A structure may be recognizable but incomplete, ambiguous, invalid, or contextually inadmissible.
 
+### 5.5.2 Descriptive inference and bounded generative derivation {#5.5.2-descriptive-inference-and-bounded-generative-derivation}
+
+The descriptive grammar is inferred from observed Statement occurrences by identifying recurring structural, relational, and attribute patterns and generalizing them into candidate productions. Each inferred production MUST retain its supporting evidence, provenance, confidence, and epistemic status. Inferred or hypothesized productions MUST remain distinguishable from validated productions and directly observed structures.
+
+The generative grammar uses the induced and validated productions to derive possible Statement structures that have not necessarily occurred in the source data. Generation MUST be constrained by the selected layer's domain-model view and its corresponding upper grammar, as well as by the applicable Context, Kind resolutions, functional constraints, and generation policy. The same Base Model may therefore support different valid derivations under different layer-specific grammars.
+
+Generation MUST be bounded to avoid uncontrolled expansion and semantically meaningless combinations. Applicable bounds SHOULD include grammar version and production status, layer and domain scope, structural depth and cardinality, recursive expansion and cycle detection, Contextual and dimensional constraints, evidence requirements, and limits on derivation steps, alternative branches, and computational resources. Reaching a bound MUST be recorded as an incomplete or bounded result rather than interpreted as proof that no further derivations exist.
+
+Generated candidates MUST be evaluated against the applicable grammar and semantic constraints. Only candidates satisfying the required validation and materialization policies MAY be materialized as derived Statements. Materialization MUST preserve the originating grammar, layer, production applications, input evidence, derivation path, and validation results. Generated or derived Statements MUST remain distinguishable from observed or asserted facts; hypothetical derivations MUST NOT be treated as established knowledge or authoritative state changes.
+
 ## 5.6 Grammar operations {#5.6-grammar-operations}
 
 The grammar subsystem supports:
@@ -2412,6 +2462,402 @@ The two grammars are interconnected but must not be conflated. A structure that 
 
 This separation supports provenance, confidence assessment, validation, and controlled grammar evolution.
 
+## 12.3 Bounded generative derivation of possible Statements under layer-specific domain grammars {#12.3-bounded-generative-derivation-of-possible-statements-under-layer-specific-domain-grammars}
+
+The generative grammar provides the basis for deriving possible semantic structures and candidate Statements from the productions available in the Semantic Grammar Engine (SGE).
+
+Generative derivation extends the Unified Model beyond the recognition and description of existing Statement occurrences. It allows the system to derive new candidate Statements and hierarchical structures that are meaningful within a particular layer's domain-model view and permitted by that layer's upper grammar.
+
+Generative derivation MUST be understood in the context of the Augmentation Pipeline and its layer-specific architecture. The Unified Model does not operate with a single unrestricted generative grammar that applies identically to every semantic responsibility. Instead, each augmentation layer defines a domain-model view over the same underlying Base Model and has an associated upper grammar that governs the interpretation, composition, validation, and derivation of structures within that view.
+
+Consequently, the possible Statements that can be generated depend on:
+
+* The underlying Base Model and the available Resource Occurrences, Statements, and Kinds.  
+* The selected augmentation layer and its domain-model view.  
+* The folded domain-view schema from which the layer's upper grammar is induced.  
+* The version and validation status of that upper grammar.  
+* The layer's Context, ContextKind, dependencies, and applicable policies.  
+* The production definitions and constraints available for the selected generation objective.  
+* The bounds governing structural expansion, semantic composition, evidence, and derivation.
+
+The objective is not to enumerate every structure that could theoretically be produced by a grammar. It is to derive a bounded set of candidate structures that are meaningful under the semantic responsibilities of the selected layer and can be validated before being incorporated into the corresponding semantic result.
+
+A generated Statement represents a possibility established by a derivation. Its generation does not, by itself, establish that the represented fact or event exists, has occurred, or constitutes an authoritative state assertion.
+
+### 12.3.1 Layer-specific generative grammar {#12.3.1-layer-specific-generative-grammar}
+
+Let (L) denote an augmentation layer and let (V\_L) denote its domain-model view over the Base Model.
+
+The layer's domain-view schema is represented by folded schema Statements:
+
+\[  
+S\_L=Fold(Schema\_L)  
+\]
+
+The layer-specific upper grammar is induced from, or explicitly represented by, these folded schema Statements:
+
+\[  
+\\Gamma\_L=Induce(S\_L)  
+\]
+
+where:
+
+* (L) is the augmentation layer.  
+* (V\_L) is the layer's domain-model view.  
+* (Schema\_L) is the schema defining the layer's domain-model interpretation.  
+* (S\_L) is the folded domain-view schema represented as grammar-defining Statements.  
+* (\\Gamma\_L) is the layer-specific upper grammar.
+
+The upper grammar defines the semantic structures that the layer recognizes and the structures that it is permitted to derive.
+
+It establishes:
+
+* Which Kinds and functional interpretations are relevant to the layer.  
+* Which Statement compositions are meaningful within its domain view.  
+* Which constituent structures are required, optional, or repeatable.  
+* Which relationships, cardinalities, and constraints apply.  
+* Which productions may be composed or recursively expanded.  
+* Which semantic derivations are permitted.  
+* Which constraints govern the reconciliation of generated results with the underlying semantic state.
+
+The generative process MUST apply the upper grammar associated with the selected layer. It MUST NOT assume that a production valid within one layer is automatically valid within another.
+
+For example:
+
+* **Aggregation layer:** Generation may derive compositional structures, groupings, hierarchical relationships, and higher-level semantic objects from existing Statements and Resource Occurrences.  
+* **Alignment layer:** Generation may derive candidate correspondences, mappings, equivalences, compatibility relationships, and transformations between semantic structures or domain models.  
+* **Activation layer:** Generation may derive candidate behavioral invocations, precondition-satisfying situations, possible state transitions, and resulting state structures, subject to the behavioral and execution constraints.
+
+These layers MAY reuse common Kinds and production definitions. However, each applies its own domain interpretation, constraints, and derivation permissions.
+
+The SGE provides the shared grammar, recognition, resolution, unification, and derivation mechanisms. The layer-specific upper grammar determines how those mechanisms are applied to the layer's semantic responsibility.
+
+### 12.3.2 Domain-view-scoped generation {#12.3.2-domain-view-scoped-generation}
+
+Generative derivation MUST be scoped to the domain-model view of the selected layer.
+
+The Base Model remains the common semantic substrate. The domain-model view determines which aspects of that substrate are relevant and how they are interpreted for the layer's purpose.
+
+Accordingly, generation SHOULD use the following inputs:
+
+1. The selected Base Model snapshot.  
+2. The selected augmentation layer.  
+3. The layer's domain-model view and folded schema.  
+4. The applicable version of the layer-specific upper grammar.  
+5. The layer's Context, ContextKind, dependencies, and semantic policies.  
+6. The generation goal, target Kind, or target semantic structure.  
+7. The relevant existing Statement occurrences and supporting evidence.  
+8. The generation bounds and validation policy.
+
+The same Base Model structures MAY produce different valid candidate Statements when interpreted under different layer-specific upper grammars.
+
+Such differences do not imply that the Base Model contains contradictory structures. They reflect different semantic interpretations and responsibilities applied to the same underlying information.
+
+The generator MUST preserve the identity and provenance of underlying Resources, Occurrences, and source Statements when using them in a domain view. A layer-specific interpretation MUST NOT silently replace or reinterpret their underlying identities.
+
+Where generation requires translating or aligning structures between different domain-model views, the applicable semantic alignment and transformation mechanisms MUST be used. A candidate derived under one layer's grammar MUST NOT be assumed to conform to another layer's grammar without explicit validation or transformation.
+
+### 12.3.3 Generative derivation model {#12.3.3-generative-derivation-model}
+
+A generative derivation starts from one or more selected Kinds, production symbols, existing Statement occurrences, or an explicitly defined target structure.
+
+The SGE applies compatible productions recursively, resolving constituent Kinds and attributes and constructing candidate hierarchical Statement structures under the constraints of the selected layer's upper grammar.
+
+The derivation MAY use:
+
+* Existing Base Model Statements and Resource Occurrences as grounding elements.  
+* Descriptive productions inferred from observed structures.  
+* Validated or otherwise explicitly permitted inferred productions.  
+* Hypothesized productions, when the applicable layer policy permits exploratory generation.  
+* Existing hierarchical structures as partial inputs to further derivation.  
+* Contextual, dimensional, and functional constraints to guide production selection and expansion.  
+* Other layer-specific semantic structures and derivations, where their use is explicitly permitted.
+
+The derivation SHOULD be goal-directed. A target Kind, ContextKind, domain-view structure, requested semantic result, or desired set of properties SHOULD constrain initial production selection and subsequent expansion.
+
+A conceptual contract is:
+
+\[  
+Generate\_L(  
+B\_s,V\_L,S\_L,\\Gamma\_L^v,C\_L,G\_L,\\mathcal{B}\_L,P\_L  
+)  
+\\rightarrow  
+(S\_c,D,V,E,\\Pi)  
+\]
+
+where:
+
+* (L) is the selected augmentation layer.  
+* (B\_s) is the selected Base Model snapshot.  
+* (V\_L) is the layer's domain-model view.  
+* (S\_L) is its folded domain-view schema.  
+* (\\Gamma\_L^v) is the applicable version of the layer-specific upper grammar.  
+* (C\_L) is the layer Context, ContextKind, dependencies, and policies.  
+* (G\_L) is the generation goal or target structure.  
+* (\\mathcal{B}\_L) is the set of generation bounds applicable to the layer.  
+* (P\_L) is the applicable generation and validation policy.  
+* (S\_c) is the set of candidate Statements or hierarchical Statement structures.  
+* (D) is the derivation structure.  
+* (V) is the validation result.  
+* (E) is the supporting semantic evidence.  
+* (\\Pi) is the derivation provenance.
+
+The derivation structure MUST retain the production applications and bindings that explain how each candidate was constructed. It MAY be represented as a derivation tree, derivation graph, or equivalent structure capable of preserving alternative production paths.
+
+The generated candidates MUST remain identifiable as results of the selected layer's semantic interpretation. They MUST NOT be confused with the original folded schema Statements or the underlying source assertions.
+
+### 12.3.4 Generation bounds and layer-specific admissibility constraints {#12.3.4-generation-bounds-and-layer-specific-admissibility-constraints}
+
+Generative derivation MUST operate within explicit bounds. These bounds prevent uncontrolled recursive expansion, combinatorial growth, and the production of structures that are semantically irrelevant or insufficiently grounded.
+
+Bounds MUST be considered in relation to the selected layer's domain-model view and upper grammar. They are not merely global performance settings.
+
+At minimum, the following categories SHOULD be supported:
+
+| Bound category | Description |
+| ----- | ----- |
+| Layer and domain-view bounds | Restrict generation to the selected layer, its domain-model view, applicable schema version, Context, and domain scope. |
+| Grammar bounds | Restrict production use to the selected upper grammar, compatible grammar versions, permitted production statuses, and layer-specific derivation rules. |
+| Kind bounds | Restrict generated constituents to compatible Kinds, functional interpretations, specializations, and permitted relationships. |
+| Structural bounds | Limit depth and breadth of hierarchical expansion, containment and ordering relationships, cardinalities, and composition. |
+| Recursive bounds | Control recursive production expansion through maximum depth, cycle detection, repeated-production policies, and termination conditions. |
+| Derivation bounds | Limit production applications, derivation steps, alternative branches, candidate structures, and generated Statements. |
+| Contextual bounds | Restrict generation according to Context, ContextKind, parent hierarchy, dependencies, and domain-specific conditions. |
+| Semantic bounds | Enforce datatype, cardinality, attribute, dimensional, functional, relational, and other semantic constraints. |
+| Evidence bounds | Define minimum evidence, production status, confidence, or validation level required for a candidate to be retained or materialized. |
+| Cross-layer bounds | Restrict the use of structures derived under other layers to cases where their semantic correspondence, compatibility, or transformation has been established. |
+| Temporal and state bounds | Restrict candidates to applicable Base Model snapshots, temporal intervals, state versions, and transition conditions. |
+| Computational bounds | Limit execution time, memory consumption, concurrent derivation branches, and other computational resources. |
+
+The bounds MAY be mandatory limits or policy-controlled preferences.
+
+Mandatory limits determine whether a derivation is admissible. Preferences guide the selection and ranking of admissible candidates.
+
+The layer's upper grammar MUST be authoritative for the semantic admissibility of the generated structure within that layer. Satisfying computational or structural bounds does not, by itself, establish semantic validity.
+
+The generation process MUST terminate when its target is satisfied, no admissible production remains, a mandatory constraint fails, or an applicable derivation or computational bound is reached.
+
+Reaching a bound MUST be represented explicitly as a bounded, incomplete, or truncated result. It MUST NOT be silently interpreted as proof that no further valid derivations exist.
+
+### 12.3.5 Grounding and semantic meaningfulness {#12.3.5-grounding-and-semantic-meaningfulness}
+
+Generated Statements SHOULD be grounded in the semantic elements already represented in the Base Model wherever the derivation requires particular Resources, Occurrences, values, or relationships.
+
+The generator MAY derive new structural combinations from existing semantic elements even when the complete resulting structure has never previously occurred.
+
+However, it MUST NOT arbitrarily invent factual values, Resource identities, or relationships and treat them as established knowledge.
+
+Grounding and admissibility MUST be evaluated relative to the selected layer's domain-model view and upper grammar.
+
+The evaluation SHOULD consider:
+
+1. **Layer compatibility:** the candidate belongs to the semantic scope and responsibilities of the selected layer.  
+2. **Kind compatibility:** all generated occurrences and their CSPO roles are compatible with their resolved Kinds.  
+3. **Production conformity:** the generated structure conforms to the selected upper grammar and its constituent relationships.  
+4. **Cardinality and datatype:** required multiplicities, datatypes, value ranges, and attribute constraints are satisfied.  
+5. **Hierarchical consistency:** containment, ordering, dependency, and composition relationships are coherent.  
+6. **Contextual relevance:** the candidate is meaningful within the selected Context and ContextKind.  
+7. **Dimensional consistency:** applicable axes, dimensions, units, and dimensional transformations are compatible.  
+8. **Functional validity:** resolved Kind functions and semantic operations permit the proposed composition or transformation.  
+9. **Knowledge compatibility:** the candidate does not violate established assertions, applicable constraints, or the selected open-world or closed-world policies.  
+10. **Layer policy compatibility:** the proposed derivation and its potential materialization are permitted by the selected layer's policies.
+
+Where a production requires a constituent that cannot be resolved from available evidence, the generator SHOULD leave it unresolved or represent it as a typed variable, identify the missing information as a derivation dependency, or generate a hypothetical candidate if permitted by policy.
+
+It SHOULD reject or defer the candidate when the missing information is necessary for semantic validity.
+
+The absence of a Statement MUST NOT automatically be interpreted as evidence that its negation holds. Under open-world semantics, a missing constituent may result in an unknown or incomplete candidate rather than an invalid one.
+
+### 12.3.6 Production selection and constrained expansion {#12.3.6-production-selection-and-constrained-expansion}
+
+The generator SHOULD select productions incrementally, applying the layer's constraints as early as possible. This allows incompatible branches to be pruned before they produce unnecessary downstream structures.
+
+A typical derivation process consists of:
+
+1. **Establish layer scope:** identify the selected layer, domain-model view, Base Model snapshot, Context, and generation objective.  
+2. **Acquire the folded schema:** obtain the layer's folded domain-view schema Statements and associated schema version.  
+3. **Acquire the upper grammar:** retrieve the corresponding versioned grammar and its production statuses and constraints.  
+4. **Select initial productions:** retrieve productions compatible with the target Kind, generation goal, and layer policy.  
+5. **Resolve constituent Kinds:** identify the Kinds, functional interpretations, and bindings required by the selected productions.  
+6. **Expand production structures:** compose, substitute, specialize, generalize, or recursively expand constituent productions within the configured bounds.  
+7. **Ground candidate elements:** bind available Resources, Occurrences, values, and existing Statements; retain unresolved elements explicitly when permitted.  
+8. **Evaluate constraints incrementally:** apply structural, cardinality, datatype, contextual, dimensional, and semantic constraints during expansion.  
+9. **Prune or retain branches:** discard candidates that violate mandatory constraints and preserve incomplete or ambiguous candidates when further evidence may resolve them.  
+10. **Unify and consolidate:** identify equivalent or compatible generated structures without losing their distinct derivation provenance.  
+11. **Validate completed candidates:** evaluate the resulting hierarchical Statement structures against the selected layer's upper grammar and semantic policies.  
+12. **Classify and emit results:** publish the candidates with their validation, evidence, derivation, and materialization status.
+
+Alternative valid derivation paths SHOULD remain distinguishable when they result in materially different interpretations or supporting evidence.
+
+Equivalent candidate structures MAY be consolidated for presentation or materialization, but their derivation histories MUST be preserved.
+
+### 12.3.7 Candidate evaluation and selection {#12.3.7-candidate-evaluation-and-selection}
+
+The generator SHOULD distinguish hard admissibility conditions from soft selection criteria.
+
+Hard conditions determine whether a candidate can proceed to validation or materialization. Examples include mandatory Kind compatibility, required cardinalities, production constraints, layer boundaries, authorization requirements, and state-transition preconditions.
+
+Soft criteria may rank admissible candidates according to their relevance and support. These criteria MAY include:
+
+* Evidence supporting the constituent productions.  
+* Structural consistency and completeness.  
+* Compatibility with the layer's domain-model view.  
+* Semantic and contextual compatibility.  
+* Number and quality of unresolved dependencies.  
+* Consistency with existing Base Model knowledge.  
+* Confidence of the underlying production and Kind resolutions.  
+* Simplicity or boundedness of the resulting derivation.
+
+A configurable evaluation function MAY be used:
+
+\[  
+Score\_L(s)=F(E\_s,C\_s,S\_s,\\Gamma\_L,G\_L)  
+\]
+
+where:
+
+* (E\_s) represents supporting evidence.  
+* (C\_s) represents contextual compatibility.  
+* (S\_s) represents structural and semantic consistency.  
+* (\\Gamma\_L) represents conformity with the layer's upper grammar.  
+* (G\_L) represents conformity with the selected generation goal.
+
+The precise scoring function and thresholds remain policy- and implementation-dependent.
+
+A ranking score MUST NOT override a failed mandatory constraint or be interpreted as proof of factual truth.
+
+A high-confidence generated candidate MUST remain distinguishable from an independently observed or asserted Statement.
+
+### 12.3.8 Derivation, merge, unfolding, and materialization {#12.3.8-derivation,-merge,-unfolding,-and-materialization}
+
+Generative derivation MUST be integrated into the layer-specific Augmentation Pipeline. It MUST NOT bypass the layer's semantic reconciliation and merge policies.
+
+The logical processing sequence is:
+
+\[  
+\\begin{aligned}  
+\&Base\\ Model \\  
+&\\downarrow \\  
+\&Folded\\ Domain\\ View\\ Schema\_L \\  
+&\\downarrow \\  
+\&Upper\\ Grammar\\ \\Gamma\_L \\  
+&\\downarrow \\  
+\&Layer\\text{-}Scoped\\ Generative\\ Derivation \\  
+&\\downarrow \\  
+\&Candidate\\ Statement\\ Structures \\  
+&\\downarrow \\  
+\&Validation\_L \\  
+&\\downarrow \\  
+\&Grammar\\text{-}Guided\\ Merge\_L \\  
+&\\downarrow \\  
+\&Semantic\\ Delta\\ \\Delta\_L \\  
+&\\downarrow \\  
+\&Unfold\_L \\  
+&\\downarrow \\  
+\&Updated\\ Domain\\ View\_L  
+\\end{aligned}  
+\]
+
+The generated candidates are first evaluated under the selected upper grammar and layer policies. Valid candidates may then participate in grammar-guided semantic reconciliation against the applicable Base Model or accumulated semantic state.
+
+The merge operation produces an explicit semantic delta, validation report, and provenance record. The resulting semantic state or projection can subsequently be unfolded into the domain-model view expected by the layer.
+
+Conceptually:
+
+\[  
+Merge\_{\\Gamma\_L}(B,D\_L,C\_L)  
+\\rightarrow  
+(B',\\Delta\_L,R\_L)  
+\]
+
+where the generated candidates MAY contribute to the layer's semantic derivation inputs, subject to validation and merge policy.
+
+The system MUST distinguish between the following states:
+
+| Status | Meaning |
+| ----- | ----- |
+| Candidate | Generated through one or more productions but not yet validated. |
+| Incomplete | A partial derivation whose required constituents or evidence remain unresolved. |
+| Rejected | Violates a mandatory production, semantic, contextual, layer, or policy constraint. |
+| Validated | Satisfies the applicable requirements and is eligible for the configured merge or materialization policy. |
+| Derived | Materialized as a derived Statement or hierarchical structure with explicit derivation provenance. |
+| Hypothetical | Represents a possible structure or state under an exploratory, predictive, or simulation policy; it is not an asserted fact. |
+| Committed | Accepted through the applicable authorization and transaction process as a committed state change, where relevant. |
+
+Only candidates satisfying the applicable validation and policy requirements MAY be materialized as derived Statements.
+
+Materialization MUST preserve:
+
+* The originating augmentation layer and domain-model view.  
+* The originating folded schema and its version.  
+* The upper grammar and its version.  
+* The production definitions and applications used in the derivation.  
+* The input Statements, Resource Occurrences, and Base Model snapshot.  
+* The selected Context, dependencies, and generation policy.  
+* The resolved Kinds and constituent bindings.  
+* The applicable generation bounds and evaluation results.  
+* Supporting evidence, confidence, and unresolved dependencies.  
+* The derivation identity and alternative derivation paths.  
+* The resulting Statement identity and epistemic status.  
+* The merge delta and resulting domain-view projection, where applicable.
+
+Materialized derived Statements MUST remain distinguishable from source assertions and observed occurrences.
+
+A derived Statement generated under one layer MUST retain its originating layer and derivation provenance, even when it becomes available as input evidence to another layer.
+
+Another layer MAY consume such a Statement, but MUST evaluate it according to its own domain-model view and upper grammar. Cross-layer reuse MUST NOT imply automatic semantic equivalence or validity.
+
+Where derivation produces a behavioral state transition, the additional precondition, postcondition, authorization, transaction, and concurrency requirements of the Behavioral State Materialization Engine (BSME) MUST apply. Predictive and hypothetical derivations MUST NOT silently modify authoritative state.
+
+Generation, semantic derivation, merge, unfolding, and external side effects MUST remain distinguishable processing responsibilities.
+
+### 12.3.9 Feedback into descriptive and generative grammars {#12.3.9-feedback-into-descriptive-and-generative-grammars}
+
+Generated candidates and their subsequent outcomes provide additional evidence for grammar evaluation and evolution.
+
+The system SHOULD record whether a generated Statement was subsequently:
+
+* Confirmed by an observed Statement occurrence.  
+* Supported by an independent source or external validation.  
+* Accepted into a layer's semantic derivation or merge.  
+* Used successfully in a behavioral or application-level operation.  
+* Rejected or contradicted by subsequent evidence.  
+* Left unresolved or superseded by a later derivation.
+
+Such outcomes MAY inform production confidence, validation status, specialization, generalization, or deprecation within the relevant layer-specific grammar.
+
+However, a generated Statement MUST NOT be fed back into the descriptive grammar as an observed occurrence merely because it was successfully derived, merged, or materialized.
+
+Its epistemic origin and layer provenance MUST be retained when it contributes evidence to subsequent induction or grammar evolution.
+
+Grammar evolution MUST also consider the scope of the evidence. Evidence obtained under one layer's domain-model view MUST NOT automatically alter another layer's upper grammar. Cross-layer grammar evolution requires an explicit policy or validated semantic correspondence.
+
+This feedback mechanism establishes a controlled cycle between descriptive and generative grammars within each layer:
+
+\[  
+\\begin{aligned}  
+\&Observed\\ Statements\_L \\  
+&\\downarrow \\  
+\&Descriptive\\ Grammar\_L \\  
+&\\downarrow \\  
+\&Generative\\ Upper\\ Grammar\_L \\  
+&\\downarrow \\  
+\&Bounded\\ Semantic\\ Derivation\_L \\  
+&\\downarrow \\  
+\&Validated\\ Candidate\\ Statements\_L \\  
+&\\downarrow \\  
+\&Grammar\\text{-}Guided\\ Merge\_L \\  
+&\\downarrow \\  
+\&Materialized\\ Derived\\ Statements\_L \\  
+&\\downarrow \\  
+\&Subsequent\\ Evidence\_L  
+\\end{aligned}  
+\]
+
+The resulting architecture allows each augmentation layer to derive meaningful possible Statements from its induced semantic grammar, while preserving the distinction between the common Base Model, the layer-specific domain-model views, and the semantic rules that govern their interpretation.
+
+It also ensures that generated knowledge is bounded, validated, traceable, and reconciled with the existing semantic state before being exposed as a materialized result.
+
 # 13\. Grammar Evolution and Lifecycle {#13.-grammar-evolution-and-lifecycle}
 
 The SGE maintains an evolving grammar rather than treating grammar induction as a one-time operation.
@@ -2810,14 +3256,20 @@ The core of the framework is the Augmentation pipeline. It orchestrates Aggregat
 
 Each pipeline Agent Service holds state given its previous interactions. Any of the three layers can be considered as a set of processed / known Resources (Statements) it knows about (Graph), given its layer corresponding level of abstraction.
 
-## 17.2 Fold, merge, and unfold {#17.2-fold,-merge,-and-unfold}
+## 17.2 Layers Apply, Fold, Merge, and Unfold {#17.2-layers-apply,-fold,-merge,-and-unfold}
 
 Each augmentation agent implements a common processing pattern:
 
-- **Apply:** accept or select relevant base-model resources/events;  
-- **Fold:** translate base-model Statements into the layer's domain-view model;  
-- **Merge:** perform layer-specific inference, matching, aggregation, or activation;  
-- **Unfold:** translate the result back into common Base Model Statements and publish the resulting delta.
+- **Apply:** accept or select relevant base-model resources/events; orchestrates the layer's event stream and state.  
+- **Fold:** translate base-model Statements into the layer's domain-view model; transforms incoming Base Model Statements into the layer's domain view, while performing grammar induction, refinement, and recognition.  
+- **Merge:** perform layer-specific inference, matching, aggregation, or activation; applies the layer's upper grammar to perform bounded generative derivation, semantic validation, and materialization.  
+- **Unfold:** translate the result back into common Base Model Statements and publish the resulting delta. Transforms the accepted domain-view results back into Base Model Statements and publishes them.
+
+| Phase | Common grammar responsibility | Layer-specific purpose |
+| ----- | ----- | ----- |
+| **Fold** | Induce/refine and recognize against the layer's upper grammar | Interpret incoming Statements in the layer's domain view |
+| **Merge** | Apply productions through bounded generative derivation and validation | Produce meaningful candidate semantic structures |
+| **Unfold** | Translate accepted results back into Base Model Statements | Publish the layer's semantic delta and provenance |
 
 The pipeline orchestrator coordinates the agents and maintains the unified underlying model. Each layer consumes and publishes base-model messages through the unified endpoint.
 
@@ -2909,6 +3361,8 @@ Department
 
 Describes Resource, Occurrence, Class/Instance, Attribute/Value, and Kind patterns. It supports structural classification, shared-property detection, and candidate Kind/production induction from raw Statements.
 
+Grammar Statements (Kinds):
+
 ```
 Class : (Class, Instance, Attribute, Value)
 Instance : (Instance, Class, Attribute, Value)
@@ -2932,6 +3386,8 @@ The Alignment upper grammar describes:
 - Confidence and evidence.  
 - Unresolved mappings.
 
+Grammar Statements (Kinds):
+
 ```
 Dimension : (Dimension, Fact, Axis, Value)
 Fact :  (Fact, Dimension, Axis, Value)
@@ -2954,6 +3410,8 @@ The Activation grammar describes:
 - State assignments.  
 - Execution context.  
 - State-transition provenance.
+
+Grammar Statements (Kinds):
 
 ```
 Interaction : (Interaction, Context, Role, Actor)
@@ -3019,12 +3477,11 @@ Aggregation, Alignment and Augmentation layers message orchestrator / Base Model
 
 ### 17.8.2 Aggregation Layer Service Agent {#17.8.2-aggregation-layer-service-agent}
 
-Context / Role / Type / State inference in the Aggregation Layer.  
-ML: Classification.
+#### 17.8.2.2 Aggregation Agent Apply / Fold / Merge / Unfold {#17.8.2.2-aggregation-agent-apply-/-fold-/-merge-/-unfold}
 
-#### 17.8.2.1 Aggregation Domain Model View (Upper Grammar) {#17.8.2.1-aggregation-domain-model-view-(upper-grammar)}
+The Aggregation Layer is responsible for transforming source-level Base Model Statements into structurally classified and semantically enriched representations. Its primary purpose is to discover and infer the underlying Resource, Occurrence, Kind, Class, Instance, Attribute, and Value structures that characterize the entities and relationships represented by the incoming data.
 
-Data Layer. DOM (Dynamic Object Model) Statements.
+The Aggregation Layer operates through its domain-model view, expressed by the Aggregation upper grammar:
 
 ```
 Class : (Class, Instance, Attribute, Value)
@@ -3033,124 +3490,646 @@ Attribute : (Attribute, Value, Class, Instance)
 Value : (Value, Class, Instance, Attribute)
 ```
 
-**Aggregation Statements Examples:**
+The Semantic Grammar Engine (SGE) supports this process through grammar induction, hierarchical Statement recognition, Kind resolution, structural unification, constraint evaluation, and generative semantic derivation.
 
-From Source:
+##### 17.8.2.2.1 Apply {#17.8.2.2.1-apply}
+
+The Apply operation is responsible for orchestrating the Aggregation Agent's event-processing lifecycle.
+
+It consumes incoming Base Model Statement events from the Augmentation Orchestrator and maintains the Aggregation Layer's accumulated domain-view state. Incoming events may represent newly discovered Resources, added or revised Statements, Resource Occurrences, changes in relationships, or updates to existing semantic structures.
+
+The Apply operation MUST:
+
+1. Receive and select incoming Base Model events relevant to Aggregation.  
+2. Retrieve the current Aggregation domain-view state and its associated dependencies.  
+3. Preserve references to the original Resources, Statements, Occurrences, source systems, and provenance.  
+4. Identify the relevant processing Context and ContextKind.  
+5. Coordinate the folding, recognition, Kind resolution, semantic derivation, and merging operations.  
+6. Maintain the processing state necessary for incremental and reactive execution.  
+7. Publish accepted results through the Aggregation Agent's output interface.
+
+The operation MUST take into account previously accumulated Aggregation knowledge. Classification and structural inference are not performed solely on isolated incoming Statements: newly received information must be interpreted in relation to the structures and Kinds already recognized by the layer.
+
+The Aggregation Agent SHOULD process independent event streams concurrently where dependencies permit, while preserving the consistency of the semantic state and the ordering constraints relevant to each derivation.
+
+Apply coordinates the operations but MUST NOT itself introduce implicit semantic interpretations or bypass the grammar and validation mechanisms of the SGE.
+
+##### 17.8.2.2.2 Fold — Base Model Transformation, Grammar Induction and Recognition {#17.8.2.2.2-fold-—-base-model-transformation,-grammar-induction-and-recognition}
+
+The Fold operation translates the incoming unified Base Model representation into the Aggregation domain-model view.
+
+Base Model RDF/XML serialized Statements and Resources are transformed into the corresponding Aggregation representation, using the declared mapping and transformation rules, including XSLT templates where applicable.
+
+The resulting folded structures are expressed through the Class, Instance, Attribute, and Value model.
+
+For example, source Statements describing a Person and its relationships may be represented in the Aggregation view as candidate Instance and Attribute structures:
 
 ```
-(Person, :aPerson, :wife :anoterPerson)
-…
+Source Statements:
+
+(Person, :aPerson, :wife, :anotherPerson)
+(Person, :aPerson, :marryDate, :aDate)
+
+Folded Aggregation View:
+
+Instance : :aPerson
+Class    : Person
+Attribute: :wife
+Value    :anotherPerson
+
+Attribute: :marryDate
+Value    :aDate
 ```
 
-To Aggregated:
+Folding is also the principal point at which the folded structures and the layer's domain-view schema are analyzed by the SGE.
 
-```
-(Husband, :aPerson, :marriedWith :anoterPerson)
-(Husband, :aPerson, :marryDate :aDate)...
-```
+The Folding operation MUST support two complementary grammatical activities.
 
-#### 17.8.2.2 Aggregation Agent Apply / Fold / Merge / Unfold {#17.8.2.2-aggregation-agent-apply-/-fold-/-merge-/-unfold}
+**A. Descriptive grammar induction and refinement**
 
-**Apply:**  
-Main Agent event loop.
+The SGE analyzes the folded Statement structures to identify recurring patterns and infer candidate productions describing the Aggregation domain.
 
-**Fold:**  
-Convert input Augmentation base model unified representation message resources into layer’s domain view model. Convert Base Model RDF / XML serialized messages into corresponding Aggregation Layer Agent domain view model RDF / XML schema via XSLT Templates.
+This includes:
 
-**Merge:**  
-Core Aggregation Layer functional event processing business logic.
+- Recurring Class and Instance structures.  
+- Shared Attributes and their possible Values.  
+- Common structural relationships between Instances.  
+- Context, Subject, Predicate, and Object role patterns.  
+- Resource and Resource Occurrence classifications.  
+- ContextKind, SubjectKind, PredicateKind, and ObjectKind patterns.  
+- Structural composition, containment, grouping, and cardinality.  
+- Type and State distinctions arising from recurring attributes and values.
 
-Merge relies on Semantic Grammar Execution Engine to perform matching and materialization of expanded inferred entailed Statements.
+Candidate productions MAY be inferred from repeated Statement patterns, shared attributes, common values, structural arrangements, and other available evidence.
 
-**Unfold:**  
-Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Aggregation Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
+Formal Concept Analysis (FCA) MAY contribute to the identification of shared properties and candidate generalizations. Other structural or statistical evidence mechanisms MAY also be used.
+
+An induced production MUST retain its supporting occurrences, evidence, provenance, confidence, and epistemic status. It MUST be distinguished from an already validated production.
+
+**B. Recognition against the Aggregation upper grammar**
+
+The SGE recognizes incoming folded structures against the currently applicable Aggregation upper grammar.
+
+Recognition identifies:
+
+- Existing Classes and their Instances.  
+- Candidate or previously resolved Kinds.  
+- Attribute and Value structures.  
+- Partial or incomplete Instance descriptions.  
+- Recurring structural relationships.  
+- Candidate correspondences with previously recognized Aggregation structures.  
+- Structures that represent new variants or may require grammar evolution.
+
+Kind retrieval and resolution MUST use the relevant Base Model Resource Occurrences and the semantic context of the incoming Statements.
+
+An incoming structure that does not conform to an existing production MUST NOT automatically be rejected. It may represent an incomplete structure, an unknown variant, a new candidate Kind, or evidence that the descriptive grammar requires refinement.
+
+Recognition and grammar induction MUST remain distinguishable. The active grammar version used for recognition MUST remain stable during the processing operation. Newly induced candidate productions become available for runtime use only after the applicable validation and publication policy is satisfied.
+
+##### 17.8.2.2.3 Merge — Generative Structural Derivation and Aggregation {#17.8.2.2.3-merge-—-generative-structural-derivation-and-aggregation}
+
+The Merge operation applies the Aggregation upper grammar to derive new semantic structures from the recognized and resolved folded Statements.
+
+Its purpose is to enrich the Aggregation domain view by combining, generalizing, classifying, and completing compatible structures, and by materializing meaningful inferred Statements that follow from the available productions and evidence.
+
+The SGE performs this operation as a constrained generative derivation rather than as an unrestricted graph expansion or simple union of incoming Statements.
+
+The derivation process MUST be grounded in the existing Base Model Resources, Occurrences, Statements, and resolved Kinds wherever the production requires them.
+
+The Aggregation Merge operation SHOULD support the following activities:
+
+**A. Kind and Class derivation**
+
+Apply validated productions to derive or refine Classes and Kinds that generalize recurring Instance structures.
+
+Instances sharing compatible structural characteristics may be grouped under a common Class or Kind. The derivation may identify common attributes, common value patterns, and shared relationships.
+
+The system MUST preserve the distinction between an observed Instance and an inferred Class or Kind. A derived classification MUST retain the occurrences and productions that support it.
+
+**B. Instance aggregation and structural composition**
+
+Combine compatible Statements describing the same or related semantic entities into a coherent Aggregation view.
+
+For example, Statements describing a Person, a spouse relationship, and a marriage date may support the derivation of a more general Husband or Marriage-related structure, depending on the applicable Kinds and productions.
+
+The derivation MUST preserve the underlying Resource identities and source Occurrences. It MUST NOT treat structural similarity alone as sufficient evidence that two distinct Resources are identical.
+
+**C. Attribute and Value derivation**
+
+Identify shared Attributes, aggregate compatible Values, and derive missing or implied attribute structures when supported by the grammar and available evidence.
+
+The process MAY infer that an Instance belongs to a Class based on its Attributes and Values, or derive a more general Attribute classification from recurring relationships.
+
+The generator MUST distinguish between:
+
+- An observed Attribute and Value.  
+- An inferred Attribute or Value relationship.  
+- A generalized Attribute pattern.  
+- A hypothesized or unresolved value.
+
+It MUST NOT invent factual attribute values merely to complete a production.
+
+**D. Hierarchical and compositional derivation**
+
+Apply productions describing the composition and containment of higher-level structures from lower-level Instances and their Attributes.
+
+This includes recursive structures, aggregate memberships, cardinality constraints, and other relationships defined by the Aggregation upper grammar.
+
+Candidate expansions MUST be bounded by production applicability, recursion depth, structural cardinality, Context, Kind compatibility, and the configured generation limits.
+
+**E. Candidate validation and materialization**
+
+Every generated structure MUST be evaluated against:
+
+- Kind and Class compatibility.  
+- Production conformity.  
+- Required and optional constituents.  
+- Cardinality and datatype constraints.  
+- Attribute and Value compatibility.  
+- Hierarchical and compositional consistency.  
+- Contextual scope.  
+- Supporting evidence and production status.
+
+Only candidates satisfying the applicable validation and materialization policies MAY be materialized as derived Statements in the Aggregation domain view.
+
+The Aggregation Merge operation MAY use FCA and other evidence mechanisms to support candidate selection, generalization, and validation. Such mechanisms contribute evidence; they do not independently establish semantic truth.
+
+Accepted results MUST preserve derivation provenance, grammar version, source Statement references, and the evidence supporting each inferred structure.
+
+##### 17.8.2.2.4 Unfold — Aggregation Result Projection to the Base Model {#17.8.2.2.4-unfold-—-aggregation-result-projection-to-the-base-model}
+
+The Unfold operation transforms the resulting Aggregation domain view back into the unified Base Model representation.
+
+It translates accepted Class, Instance, Attribute, Value, Kind, and hierarchical structures into corresponding CSPO Statements and Resource Occurrence relationships.
+
+The unfolding transformation MUST preserve:
+
+- Original Resource and Statement identities wherever applicable.  
+- References to the source Occurrences used in the derivation.  
+- The distinction between source assertions and derived Statements.  
+- The inferred or validated status of generated Kinds and productions.  
+- Derivation provenance and supporting evidence.  
+- The Aggregation grammar version and relevant Context.  
+- The semantic relationships between the original and derived structures.
+
+Unfolding produces an explicit semantic delta containing additions, revisions, newly derived relationships, and any applicable retractions or invalidations.
+
+The resulting Statements are published to the Augmentation Orchestrator and unified Base Model endpoint. They become available to the other pipeline layers, particularly Alignment, which may consume the classified and enriched Aggregation structures as input to cross-source comparison and dimensional alignment.
+
+Unfolding MUST NOT silently overwrite source assertions or modify original datasource records. Any external write-back requires an explicit datasource policy, authorization, and transaction boundary.
 
 ### 17.8.3 Alignment Service Agent {#17.8.3-alignment-service-agent}
 
-Ontology Matching / Links / Attributes / Dimensional / Order inference in the Alignment Layer. Clustering.
+#### 17.8.3.2 Alignment Agent Apply / Fold / Merge / Unfold {#17.8.3.2-alignment-agent-apply-/-fold-/-merge-/-unfold}
 
-Outline Dimensional Features. Analogies: Student / School, Employee / Employer. Alignment: apply, merge, unfold, fold.
+The Alignment Layer is responsible for establishing semantic correspondences and relationships between structures represented in the Aggregation domain view and structures originating from different sources or domain models.
 
-ML: Clustering.
+Its main purpose is to align entities, Kinds, attributes, relationships, and dimensional structures, enabling the framework to recognize equivalent or compatible concepts, complete supported semantic relationships, and derive coherent cross-source representations.
 
-#### 17.8.3.1 Alignment Agent Domain Model View (Upper Grammar) {#17.8.3.1-alignment-agent-domain-model-view-(upper-grammar)}
-
-Information Layer. N-ary Dimensional Relationships Modelling.
-
-**Alignment domain view:**
+The Alignment Layer operates through its domain-model view, expressed by the Alignment upper grammar:
 
 ```
 Dimension : (Dimension, Fact, Axis, Value)
-Fact :  (Fact, Dimension, Axis, Value)
-Axis : (Axis, Value, Dimension, Fact)
-Value : (Value, Dimension, Fact, Axis)
+Fact      : (Fact, Dimension, Axis, Value)
+Axis      : (Axis, Value, Dimension, Fact)
+Value     : (Value, Dimension, Fact, Axis)
 ```
 
-**Alignment Statements Examples:**
+The Alignment Agent uses this representation to express N-ary dimensional relationships and to compare semantic structures whose original representations may differ.
 
-From Source Aggregation Statements:
+##### 17.8.3.2.1 Apply {#17.8.3.2.1-apply}
+
+The Apply operation orchestrates the Alignment Agent's event-processing lifecycle.
+
+It consumes Base Model Statements and, in particular, the classified and enriched structures made available by the Aggregation Layer. It also consumes previously accumulated Alignment knowledge and any relevant source or target domain structures required for comparison.
+
+The Apply operation MUST:
+
+1. Receive incoming Base Model and Aggregation-derived Statement events.  
+2. Retrieve the current Alignment domain-view state.  
+3. Identify the relevant source and target structures, Kinds, Contexts, and dimensional scopes.  
+4. Retrieve existing correspondences, mappings, dimensional facts, and alignment evidence.  
+5. Coordinate folding, recognition, correspondence resolution, generative derivation, validation, and merge.  
+6. Maintain dependencies between source structures, correspondences, and derived dimensional relationships.  
+7. Publish accepted alignment results through the unified Base Model endpoint.
+
+The Alignment Agent MUST retain the identity and provenance of the source structures participating in an alignment. Correspondence and compatibility results are derived semantic information; they MUST NOT automatically replace or collapse the original source identities.
+
+Apply SHOULD support incremental processing. A change to one source structure should trigger re-evaluation of the alignments and dimensional facts that depend on it without requiring unrelated structures to be recomputed.
+
+The operation MUST distinguish the recognition of a possible correspondence from its acceptance as a validated alignment.
+
+##### 17.8.3.2.2 Fold — Dimensional View Transformation, Grammar Induction and Recognition {#17.8.3.2.2-fold-—-dimensional-view-transformation,-grammar-induction-and-recognition}
+
+The Fold operation translates incoming Base Model and Aggregation Statements into the Alignment domain view.
+
+The transformation converts source-level entity, attribute, and relationship structures into dimensional facts, dimensions, axes, and axis values.
+
+For example, source Statements describing a Person, a marriage relationship, and a marriage date may be folded into a Marriage dimensional fact:
 
 ```
-(Person, :aPerson, :marriedWith :anoterPerson)
-(Person, :aPerson, :marryDate :aDate)...
+Source Aggregation Statements:
+
+(Person, :aPerson, :marriedWith, :anotherPerson)
+(Person, :aPerson, :marryDate, :aDate)
+
+Folded Alignment View:
+
+Dimension : Marriage
+Fact      : :aMarriage
+Axis      : church
+Value     : :aChurch
+
+Axis      : date
+Value     : :aDate
+
+Axis      : husband
+Value     : :aPerson
+
+Axis      : wife
+Value     : :anotherPerson
 ```
 
-To Aligned:
+The folding operation MUST preserve references to the source Statements from which each dimensional fact and axis value has been derived.
 
-```
-(Marriage, :aMarriage, :church, :aChurch)
-(Marriage, :aMarriage, :date, :aDate)
-(Marriage, :aMarriage, :husband, :aPerson)
-(Marriage, :aMarriage, :wife, :anotherPerson)
-```
+The SGE performs the following grammatical activities during Folding.
 
-#### 17.8.3.2 Alignment Agent Apply / Fold / Merge / Unfold {#17.8.3.2-alignment-agent-apply-/-fold-/-merge-/-unfold}
+**A. Descriptive grammar induction and refinement**
 
-**Apply:**  
-Main Agent event loop.
+The SGE analyzes folded dimensional structures and alignment evidence to infer or refine productions describing the Alignment domain.
 
-**Fold:**  
-Convert input Augmentation base model unified representation message resources into layer’s domain view model. Convert Base Model RDF / XML serialized messages into corresponding Alignment Layer Agent domain view model RDF / XML schema via XSLT Templates.
+This includes:
 
-**Merge:**  
-Core Alignment Layer functional event processing business logic.
+- Dimension, Fact, Axis, and Value patterns.  
+- Repeated dimensional relationships across sources.  
+- Corresponding Kinds and their structural attributes.  
+- Attribute and relationship correspondences.  
+- Common and differing axis arrangements.  
+- Structural and functional similarities between domain models.  
+- Contextual and temporal relationships.  
+- Ordering and state/event relationships.  
+- Candidate semantic translation and transformation patterns.
 
-Merge relies on Semantic Grammar Execution Engine  to perform matching and materialization of expanded inferred entailed Statements.
+The induced grammar SHOULD capture both the structure of dimensional facts and the conditions under which different domain representations can be considered equivalent, compatible, related, or transformable.
 
-**Unfold:**  
-Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Alignment Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
+Production induction MAY use evidence from existing alignments, shared Kinds, structural unification, FCA, CPPE, dimensional compatibility, and other configured evidence mechanisms.
+
+Candidate productions MUST retain the source structures and evidence from which they were inferred. They MUST NOT become authoritative mappings merely because a pattern has been observed repeatedly.
+
+**B. Recognition against the Alignment upper grammar**
+
+The SGE recognizes the incoming folded structures against the applicable Alignment upper grammar.
+
+Recognition identifies:
+
+- Candidate correspondences between Kinds.  
+- Candidate correspondences between productions.  
+- Equivalent or structurally compatible entities.  
+- Corresponding Attributes and relationships.  
+- Dimensional facts and their axis arrangements.  
+- Compatible or convertible dimensions and values.  
+- Ordering relationships and state/event networks.  
+- Partial, ambiguous, or unresolved mappings.
+
+Recognition MUST consider more than lexical or identifier similarity. It SHOULD take into account structural composition, functional resolution, dimensional compatibility, contextual scope, and supporting instance-level evidence.
+
+The Alignment grammar MUST allow uncertain and partial results. An unresolved correspondence MUST remain explicitly represented rather than being forced into an equivalence classification.
+
+As with Aggregation, candidate productions inferred during Folding MUST be validated and published before becoming part of the active runtime grammar. Recognition MUST use a consistent grammar version throughout the derivation operation.
+
+##### 17.8.3.2.3 Merge — Generative Alignment, Dimensional Derivation and Semantic Translation {#17.8.3.2.3-merge-—-generative-alignment,-dimensional-derivation-and-semantic-translation}
+
+The Merge operation applies the Alignment upper grammar to derive semantic correspondences and aligned structures from recognized and dimensionally represented input Statements.
+
+Its purpose is to produce coherent cross-source semantic representations while preserving the original identities, structures, and provenance of the participating sources.
+
+The SGE performs generative derivation to construct candidate dimensional facts, mappings, correspondences, links, and transformations that are permitted by the Alignment grammar.
+
+The Alignment Merge operation SHOULD support the following activities.
+
+**A. Kind and production correspondence derivation**
+
+Derive candidate correspondences between source and target Kinds and between their associated productions.
+
+This includes identifying:
+
+- Equivalent Kinds.  
+- Compatible but differently structured Kinds.  
+- Subsumption and specialization relationships.  
+- Partial structural correspondences.  
+- Functional similarities and differences.  
+- Correspondences requiring explicit transformation.
+
+The derivation MUST distinguish equivalence from compatibility and transformability. Similar input and output structures alone MUST NOT establish semantic equivalence.
+
+**B. Dimensional fact generation**
+
+Compose recognized source structures into dimensional facts containing the relevant dimensions, axes, and axis values.
+
+The generator MAY derive higher-level facts by combining compatible Aggregation structures and their relationships.
+
+For example, several source Statements describing a Person, a spouse relationship, a date, and related entities may be composed into a Marriage fact with explicit husband, wife, date, and other applicable axes.
+
+Such compositions MUST conform to the cardinality, datatype, contextual, and dimensional constraints of the Alignment upper grammar.
+
+**C. Axis and value correspondence derivation**
+
+Derive mappings between axes and values that represent the same or related semantic dimensions across different domain models.
+
+This includes:
+
+- Axis correspondence.  
+- Axis specialization or generalization.  
+- Value correspondence.  
+- Attribute and relationship completion.  
+- Dimensional projection.  
+- Axis shifts and ordering transformations.  
+- Context-dependent dimensional mappings.
+
+The derivation MUST preserve the original axis and value references and record the mapping or transformation used.
+
+**D. Dimensional compatibility and transformation**
+
+Generate candidate transformations where dimensions are related but not directly identical.
+
+Examples include:
+
+- Identical dimensions.  
+- The same dimension represented with convertible units.  
+- Compatible dimensions using different structures.  
+- Related dimensions requiring a semantic transformation.  
+- Context-dependent correspondences.  
+- Incompatible dimensions.  
+- Dimensions for which the available evidence is insufficient.
+
+Dimensional conversion and semantic translation MUST be explicit derivations. Original facts and values MUST remain identifiable, and the transformation provenance MUST be retained.
+
+**E. Cross-source entity and relationship enrichment**
+
+Generate missing or implied links and attributes when the correspondence evidence and Alignment grammar support their derivation.
+
+The generator MAY complete a dimensional fact by deriving relationships between already aligned entities, or by composing corresponding source structures into a target domain representation.
+
+It MUST NOT infer identity or factual equivalence solely because two entities participate in similar structures. Uncertain mappings MUST remain classified as partial, ambiguous, or hypothetical as appropriate.
+
+**F. Candidate validation and materialization**
+
+Generated alignment candidates MUST be evaluated against:
+
+- Structural correspondence and unification constraints.  
+- Kind and production compatibility.  
+- Dimensional and unit compatibility.  
+- Cardinality and datatype constraints.  
+- Contextual and temporal conditions.  
+- Functional compatibility.  
+- Source and target identity preservation.  
+- Evidence and confidence requirements.  
+- The applicable Alignment merge policy.
+
+The Alignment Agent MUST distinguish the following kinds of outcomes:
+
+- Exact identity.  
+- Semantic equivalence.  
+- Structural compatibility.  
+- Subsumption or generalization.  
+- Partial correspondence.  
+- Transformable correspondence.  
+- Conflict.  
+- Ambiguity.  
+- Unsupported or insufficient evidence.
+
+Only candidates satisfying the applicable validation and materialization policies MAY be materialized as accepted alignment Statements.
+
+The resulting Statements MUST identify the source and target structures, alignment classification, supporting evidence, confidence or score where computed, applicable mapping or translation rule, and derivation provenance.
+
+##### 17.8.3.2.4 Unfold — Alignment Result Projection to the Base Model {#17.8.3.2.4-unfold-—-alignment-result-projection-to-the-base-model}
+
+The Unfold operation transforms the accepted Alignment domain-view structures into the unified Base Model representation.
+
+It converts dimensional facts, dimensions, axes, axis values, Kinds correspondences, mappings, and transformations into CSPO Statements and associated Resource Occurrence structures.
+
+The transformation MUST preserve:
+
+- The identities of the original source and target Resources.  
+- References to the source Statements and Aggregation-derived structures.  
+- Dimensional fact, dimension, axis, and value identities.  
+- Alignment classifications and correspondence types.  
+- Mapping and transformation definitions.  
+- Supporting evidence and confidence information.  
+- Grammar versions and derivation provenance.  
+- Unresolved or ambiguous correspondence status.
+
+Unfolding MUST publish explicit alignment Statements rather than silently rewriting the original source structures into a common representation.
+
+The resulting semantic delta MAY include accepted correspondences, dimensional facts, axis and value mappings, completed relationships, and explicit transformation definitions.
+
+The delta is published to the unified Base Model endpoint and made available to downstream layers, particularly Activation, which may use the aligned facts and relationships to derive behavioral contexts, interactions, roles, actors, and state transitions.
+
+The Alignment Agent MUST preserve the distinction between a correspondence proposal, a validated mapping, and an authoritative identity resolution. Destructive source updates or external write-back require explicit authorization and datasource transaction policies.
 
 ### 17.8.4 Activation Service Agent {#17.8.4-activation-service-agent}
 
-Contexts (Use Cases) and behaviors (Interactions) in the Activation Layer.
+#### 17.8.4.2 Activation Agent Apply / Fold / Merge / Unfold {#17.8.4.2-activation-agent-apply-/-fold-/-merge-/-unfold}
 
-ML: Regression.
+The Activation Layer is responsible for interpreting the aligned semantic structures as executable domain knowledge. Its principal purpose is to identify and derive application use cases, interaction contexts, roles, actors, behavioral definitions, behavioral occurrences, and state transitions.
 
-#### 17.8.4.1 Activation Agent Domain Model View (Upper Grammar) {#17.8.4.1-activation-agent-domain-model-view-(upper-grammar)}
-
-Knowledge Layer. DCI Contexts, Roles, Actors, Interactions.
-
-**Activation domain view:**
+The Activation Layer uses the DCI domain-model view, expressed by the Activation upper grammar:
 
 ```
 Interaction : (Interaction, Context, Role, Actor)
-Context : (Context, Interaction, Role, Actor)
-Role : (Role, Actor, Interaction, Context)
-Actor : (Actor, Interaction, Context, Role)
+Context     : (Context, Interaction, Role, Actor)
+Role        : (Role, Actor, Interaction, Context)
+Actor       : (Actor, Interaction, Context, Role)
 ```
 
-**Activation Statements Examples:**
+The Activation Layer consumes aligned and dimensionally structured knowledge and derives behavioral structures from applicable productions. It distinguishes the description of a behavior from a particular invocation or execution of that behavior.
 
-From Source Alignment Hierarchical Dimensional Facts Statements:
+##### 17.8.4.2.1 Apply {#17.8.4.2.1-apply}
+
+The Apply operation orchestrates the Activation Agent's event-processing and behavior-materialization lifecycle.
+
+It consumes incoming Base Model Statements, particularly the dimensional facts, aligned entities, relationships, and transformations produced by the Alignment Layer. It also consumes existing Activation knowledge, behavioral definitions, interaction histories, and relevant state information.
+
+The Apply operation MUST:
+
+1. Receive incoming Base Model and Alignment-derived Statement events.  
+2. Retrieve the current Activation domain-view state.  
+3. Identify relevant Contexts, Interactions, Roles, Actors, Kinds, and behavioral productions.  
+4. Retrieve the current state and execution history required by the applicable behavioral definitions.  
+5. Coordinate folding, behavioral recognition, grammar derivation, precondition evaluation, validation, and materialization.  
+6. Maintain dependencies between behavioral definitions, their input structures, and resulting state transitions.  
+7. Distinguish proposed, predicted, authorized, executed, and committed results.  
+8. Publish accepted behavioral and state-transition Statements through the unified Base Model endpoint.
+
+The Activation Agent MUST consider the accumulated semantic state rather than evaluating each incoming event in isolation. A behavior may become applicable because several previously received Statements jointly satisfy its preconditions.
+
+Apply MUST also preserve the distinction between identifying a possible behavior and authorizing its execution. The existence of a recognized behavioral production or a satisfied precondition MUST NOT automatically trigger an external operation.
+
+The Activation Agent MAY operate in explicit, reactive, and predictive modes according to the applicable policy.
+
+- Explicit processing responds to a requested or declared behavior invocation.  
+- Reactive processing identifies applicable behaviors as a result of changes in the current semantic state.  
+- Predictive processing derives hypothetical or expected transitions without asserting that they have been executed.
+
+Authorization and external side effects MUST remain controlled by their respective execution and governance boundaries.
+
+##### 17.8.4.2.2 Fold — Behavioral View Transformation, Grammar Induction and Recognition {#17.8.4.2.2-fold-—-behavioral-view-transformation,-grammar-induction-and-recognition}
+
+The Fold operation transforms incoming Base Model and Alignment Statements into the Activation domain-model view.
+
+The input structures typically include aligned entities, dimensional facts, relationships, attributes, values, and state/event ordering information. These structures are interpreted as potential components of executable use cases and behaviors.
+
+The resulting Activation view is expressed through Interaction, Context, Role, and Actor structures.
+
+For example, aligned dimensional facts describing a money transfer may be folded into a candidate behavioral context:
 
 ```
-(Transfers, :aMoneyTransfer, :sourceAccount,:anAccount)
-(Transfers, :aMoneyTransfer, :destinationAccount,:anotherAccount)
-(Transfers, :aMoneyTransfer, :amount,:anAmount)
-…
+Input Alignment Facts:
+
+(Transfers, :aMoneyTransfer, :sourceAccount, :anAccount)
+(Transfers, :aMoneyTransfer, :destinationAccount, :anotherAccount)
+(Transfers, :aMoneyTransfer, :amount, :anAmount)
+
+Folded Activation View:
+
+Context     : MoneyTransfer
+Interaction : :aMoneyTransfer
+Role        : AccountDebit
+Actor       : :sourceAccount
+Role        : AccountCredit
+Actor       : :destinationAccount
 ```
 
-To Activated:
+The folding operation MUST preserve references to the source dimensional facts and aligned Statements.
+
+The SGE performs two complementary grammatical activities during Activation Folding.
+
+**A. Descriptive behavioral grammar induction and refinement**
+
+The SGE analyzes recognized Activation structures, existing interaction records, and behavioral evidence to infer or refine productions describing the Activation domain.
+
+This includes:
+
+- Context and Interaction structures.  
+- Role and Actor participation patterns.  
+- Behavioral definitions and their constituent structures.  
+- Input and output Statement patterns.  
+- Preconditions and postconditions.  
+- Preserved entity structures.  
+- State assignments and transformations.  
+- Temporal and ordering relationships.  
+- Interaction composition and dependencies.  
+- Recurring invocation and execution patterns.
+
+The descriptive Activation grammar SHOULD distinguish reusable behavioral definitions from individual behavioral invocations and executions.
+
+For example, a MoneyTransfer behavior definition may describe the required source account, destination account, amount, preconditions, and expected state transformations. A particular transfer invocation represents a specific use of that definition with concrete participants and values.
+
+Candidate behavioral productions MUST retain their evidence and provenance. Observed executions, inferred behavioral definitions, and hypothesized behavior patterns MUST remain epistemically distinct.
+
+**B. Recognition against the Activation upper grammar**
+
+The SGE recognizes incoming folded structures against the applicable Activation upper grammar.
+
+Recognition identifies:
+
+- Candidate Contexts and Interactions.  
+- Role and Actor assignments.  
+- Behavioral definitions and their possible invocations.  
+- Input patterns and required participants.  
+- Preconditions and currently satisfied conditions.  
+- Preserved semantic structures.  
+- Expected transformations and outputs.  
+- Postconditions and possible resulting states.  
+- Dependencies between behavioral productions.
+
+Recognition MUST evaluate the semantic structure of the invocation, not merely the presence of a matching Interaction or Context identifier.
+
+A candidate behavior may be recognized as complete, incomplete, ambiguous, invalid, or currently inapplicable depending on the resolved Kinds, constituent structures, preconditions, and available state information.
+
+Recognition of a behavioral invocation MUST NOT be confused with its authorization or execution.
+
+As with the other layers, newly inferred behavioral productions remain candidates until validated and published. Runtime recognition and derivation MUST use a consistent version of the Activation upper grammar.
+
+##### 17.8.4.2.3 Merge — Generative Behavioral Derivation and State Materialization {#17.8.4.2.3-merge-—-generative-behavioral-derivation-and-state-materialization}
+
+The Merge operation applies the Activation upper grammar to derive possible behavioral invocations, Interaction structures, and state transitions from recognized and aligned semantic structures.
+
+Its purpose is to transform declarative domain knowledge into explicit behavioral structures that describe what operations may be performed, under which conditions, by which Roles and Actors, and with what expected effects.
+
+The SGE applies behavioral productions as constrained generative transformations. A production may describe an input pattern, preconditions, preserved structures, transformations, output patterns, and postconditions.
+
+The Activation Merge operation SHOULD support the following activities.
+
+**A. Behavioral invocation derivation**
+
+Derive candidate Interactions and their corresponding Context, Role, and Actor structures from aligned semantic facts.
+
+A behavioral definition may be applied to a recognized input structure to produce a candidate invocation containing concrete participants, input values, and execution Context.
+
+For example, a MoneyTransfer definition may be applied to aligned source account, destination account, and amount facts to derive a candidate transfer Interaction.
+
+The generated invocation MUST retain its reference to the behavioral definition and the source facts that satisfy its input pattern.
+
+**B. Role and Actor derivation**
+
+Generate the Role and Actor assignments required by the applicable Interaction.
+
+This includes identifying which Resources participate as Actors, which Roles they perform, the Context in which they participate, and the Interaction to which those roles belong.
+
+Role and Actor assignments MUST satisfy the behavioral production's structural and functional constraints. The presence of a Resource in an aligned fact MUST NOT by itself establish that it is authorized or qualified to perform a particular behavior.
+
+**C. Preconditions and applicability evaluation**
+
+Evaluate the preconditions associated with the behavioral production against the current semantic state.
+
+Preconditions MAY include:
+
+- Required entity and relationship structures.  
+- Current values and state assignments.  
+- Dimensional and temporal conditions.  
+- Required Role and Actor participation.  
+- Dependencies on prior Interactions or state transitions.  
+- Authorization and policy conditions, where included in the applicable execution contract.
+
+The evaluation result MUST distinguish satisfied, unsatisfied, incomplete, ambiguous, and indeterminate conditions.
+
+A candidate transition MUST NOT be treated as applicable merely because its structural input pattern has been recognized.
+
+**D. State-transition derivation**
+
+Where preconditions are satisfied, the SGE MAY derive candidate state transitions according to the behavioral production.
+
+A transition describes how the relevant semantic state would change if the behavior were executed.
+
+For example, a transfer behavior may generate candidate debit and credit interactions:
+
+```
+Candidate MoneyTransfer Interaction
+
+:aTransferInteraction
+    Context: MoneyTransfer
+
+    :sourceAccount      :account123
+    :destinationAccount :account456
+    :amount             :anAmount
+
+Candidate AccountDebit Interaction
+
+:aDebitInteraction
+    Role: AccountDebit
+    Actor: :account123
+    Amount: :anAmount
+
+Candidate AccountCredit Interaction
+
+:aCreditInteraction
+    Role: AccountCredit
+    Actor: :account456
+    Amount: :anAmount
+```
+
+Hierarchical Statements Context Interaction Representation:
 
 ```
 aTransferInteraction: (:aTransferInteraction, MoneyTransfer, :sourceAccount, :account123)
@@ -3162,21 +4141,85 @@ aCreditInteraction: (:aTransferInteraction, AccountCredit, :destinationAccount, 
 aCreditInteraction: (:aTransferInteraction, AccountCredit, :amount, :anAmount)
 ```
 
-#### 17.8.4.2 Activation Agent Apply / Fold / Merge / Unfold {#17.8.4.2-activation-agent-apply-/-fold-/-merge-/-unfold}
+These structures describe a possible behavioral composition. They do not establish that a debit or credit operation has actually occurred.
 
-**Apply:**  
-Main Agent event loop.
+The derivation MUST preserve the distinction between the expected resulting state and the actual state recorded after execution.
 
-**Fold:**  
-Convert input Augmentation base model unified representation message resources into layer’s domain view model. Convert Base Model RDF / XML serialized messages into corresponding Activation Layer Agent domain view model RDF / XML schema via XSLT Templates.
+**E. Postcondition and consistency validation**
 
-**Merge:**  
-Core Activation Layer functional event processing business logic.
+Evaluate the derived outputs and resulting state against the postconditions and constraints of the behavioral production.
 
-Merge relies on Semantic Grammar Execution Engine to perform matching and materialization of expanded inferred entailed Statements.
+Validation SHOULD consider:
 
-**Unfold:**  
-Convert layer’s domain view augmented (merged) model resources into Augmentation base model unified RDF / XML representation messages for publishing back into the Augmentation service. Convert Activation Layer Agent domain view RDF / XML into corresponding Base Model RDF / XML schema via XSLT Templates.
+- Input and output Kind compatibility.  
+- Preconditions and postconditions.  
+- Preserved entity identity and relationships.  
+- State-transition consistency.  
+- Dimensional and temporal constraints.  
+- Interaction dependencies and ordering.  
+- Transactional and concurrency constraints.  
+- Applicable authorization and execution policies.
+
+A candidate whose expected outputs violate the production's postconditions MUST NOT be materialized as a validated transition.
+
+The Activation Layer MUST distinguish between a predicted result, a hypothetical result, a validated candidate, an executed result, and a committed state transition.
+
+**F. Materialization modes**
+
+The Activation Merge operation MUST support distinct materialization modes:
+
+1. **Explicit materialization:** derives behavioral structures in response to a declared or requested invocation.  
+2. **Reactive materialization:** derives candidate behaviors when changes in the current semantic state satisfy the conditions of an applicable production.  
+3. **Predictive materialization:** derives hypothetical or expected behaviors and state transitions for evaluation or simulation.
+
+Predictive and hypothetical materialization MUST NOT modify authoritative application state.
+
+Recognizing a behavior or deriving a candidate Interaction MUST NOT itself authorize execution. Any actual execution, external side effect, or authoritative state modification requires the applicable authorization, transaction, and execution policies.
+
+**G. Candidate validation and materialization**
+
+Only candidates satisfying the applicable structural, semantic, behavioral, and policy constraints MAY proceed to the corresponding materialization stage.
+
+The materialized results MUST distinguish:
+
+- Behavioral definitions.  
+- Candidate invocations.  
+- Validated invocations.  
+- Predicted or hypothetical transitions.  
+- Executed transitions.  
+- Committed state changes.
+
+Every generated behavioral structure MUST preserve the originating production, grammar version, source facts, Context, Role and Actor bindings, precondition evaluation, expected postconditions, and derivation provenance.
+
+The Activation Merge operation therefore turns aligned semantic knowledge into explicit, traceable behavioral possibilities while keeping semantic derivation separate from execution and external effects.
+
+##### 17.8.4.2.4 Unfold — Activation Result Projection to the Base Model {#17.8.4.2.4-unfold-—-activation-result-projection-to-the-base-model}
+
+The Unfold operation transforms the accepted Activation domain-view results into the unified Base Model representation.
+
+It converts Contexts, Interactions, Roles, Actors, behavioral definitions, invocations, transitions, and associated provenance into corresponding CSPO Statements and hierarchical Statement structures.
+
+The unfolding transformation MUST preserve:
+
+- The identity of the behavioral definition and its production.  
+- The identities of the participating Contexts, Interactions, Roles, and Actors.  
+- References to the source Alignment facts and Statements.  
+- Input bindings and evaluated preconditions.  
+- Preserved structures and expected transformations.  
+- Expected and evaluated postconditions.  
+- The distinction between predicted, hypothetical, executed, and committed states.  
+- Execution history and transition provenance, where applicable.  
+- Grammar versions, policy references, and authorization outcomes.
+
+Unfolding MUST NOT convert a predicted or hypothetical transition into an executed fact.
+
+Likewise, an Interaction definition MUST remain distinguishable from a particular invocation, and an invocation MUST remain distinguishable from an actual execution.
+
+The resulting semantic delta may contain new behavioral definitions, candidate or validated Interaction structures, Role and Actor assignments, predicted transitions, executed transition records, and committed state changes, each carrying its proper epistemic and lifecycle status.
+
+The unfolded Statements are published to the unified Base Model endpoint and become available to the facade and other dependent services.
+
+Where actual application state synchronization or datasource write-back is required, it MUST occur through the separately governed execution and IO boundaries. The Activation Agent MUST NOT infer successful execution or commit merely from successful semantic derivation or unfolding.
 
 ### 17.8.5 Helper Services {#17.8.5-helper-services}
 
