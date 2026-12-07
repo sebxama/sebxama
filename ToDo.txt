@@ -1,0 +1,70 @@
+Hierarchical Statements: Relationship Kind inference. Upper ContextKinds alignment (relationship types). Composition Relationship (roles). Leverage in Aggregation type / state hierarchies, Dimensional Alignment and Activation Interactions.
+
+Statements Type definitions (Kinds schema) and Instance definitions (Kind occurrences).
+
+Layer Grammars: Hierarchical Statements definitions specification. Context Occurrence Resource is another Hierarchical Statement. ContextKind: Relationship type / axis.
+
+SGE Induction: Layer Grammars Kinds hierarchies Productions inference.
+
+SGE Recognition: Parse Object Model given inferred Productions.
+
+SGE Generation: New potential Statements (to be parsed subsequently).
+
+Layers Stream Merge: Augment Parsed Object Model.
+
+Parse Base Model into Layers Grammars and back forth.
+
+Merge: induced grammars recognition. Grammar derivations. Object models: stream processing: filter / augment derivations.
+
+Grammar Productions. Encoding:
+Production : (Production, RHSKindOccurrence, Occurrence, Resource)?
+
+Monadic Parser Combinator approach. Grammar types.
+
+Base Model object model in sync with Base Model message driven graph.
+
+Consider Schema Statements as having Occurrences of their corresponding schema Kinds.
+Grammar recognition schema Occurrences: its role Kinds is one of their grammar schema kinds.
+
+Naming: SGE.
+Index: FCA, CPPE.
+Registry: Repositories (graphs, grammars).
+
+Replace formulas with Hierarchical Statements schemas / instances examples.
+
+IO / State: preserve historical transitions.
+
+I've updated layers domain views grammars to include only one statement type for each layer grammar production's induction / recognition / generation. The layer gramar statements CSPO stated Occurrences names make reference to a layer's upper semantic grammar Kinds. Thus, layer object models CSPOs representing objects should extend from Base Model's corresponding Kind's (ContextKind, SubjectKind, PredicateKind, ObjectKind) with their corresponding player type, attribute type and value type referencing to the layers grammar corresponding SPOs types. For example, Aggregation layer object model object referencing its grammar Instance should extend SubjectKind. For the object models APIs, use a Document Object Model (DOM) / JavaBeans like interface.
+
+In section '5.9.1 Graph-oriented grammar', choose 'typed attributed graph grammars' as the implementation foundation.
+
+In relation to hierarchical statements, use hierarchical statements context occurrence to represent statement hierarchical parent and use the statement context occurrence ContextKind to represent the hierarchy relation type / axis.
+
+In section '9. RDF Representation of the Grammar' the Resource → Occurrence → Statement → Kind model provide the common semantic foundation for representing, consider the following hierarchical statement structure:
+Production : (Production, RHSKind, Occurrence, Resource);
+Occurrence can be any Base Model type Resource occurrence (Statement, Kind) and Resource can be any Resource type (Occurrence, Statement, Kind).
+
+In section '18. Grammar-driven functional merge' incorporate layers merge stream processing: Object models streams based merge filters / create generative candidate statements logic.
+
+In '9. RDF Representation of the Grammar' grammar hierarchical statement representation structure, Occurrence can be of a Kind resource (non terminal) or a terminal (Resource) and the Resource (Statement object)?
+
+9.1 Relationship to the common semantic foundation
+
+Aggregation: type / state inference (Kinds).
+Alignment: Matching (grammars, Dimensional).
+Activation: Behavior (grammars, states).
+
+XSLT base to layer grammars transforms: use grammars
+
+16. Functional-reactive dynamic parser
+16.11 Object Models
+Representation:
+Parser parses RDF/XML? Statements (N-Quads?)?
+First parses CSPO Occurrences.
+Retrieves aggregated Kinds.
+Where to return object models.
+
+16. Functional-reactive dynamic parser
+APIs, Object Models.
+
+
