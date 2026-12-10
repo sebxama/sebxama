@@ -1,0 +1,3126 @@
+# **Application Intelligence** {#application-intelligence}
+
+## Semantic Streams Augmentation {#semantic-streams-augmentation}
+
+2026 Sebastián Samaruga. [https\://sebxama.blogspot.com](https://sebxama.blogspot.com)
+
+This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+**Table of contents:**
+
+- [Application Intelligence](#application-intelligence)
+- [Semantic Streams Augmentation](#semantic-streams-augmentation)
+- [Document conventions](#document-conventions)
+- [1. Purpose and scope](#1.-purpose-and-scope)
+  - [1.1 Purpose](#1.1-purpose)
+  - [1.2 Architectural vision](#1.2-architectural-vision)
+  - [1.3 In scope](#1.3-in-scope)
+  - [1.4 Out of scope unless separately specified](#1.4-out-of-scope-unless-separately-specified)
+  - [1.5 Summary](#1.5-summary)
+    - [1.5.1 Infer Intra and Inter Application Use Cases](#1.5.1-infer-intra-and-inter-application-use-cases)
+    - [1.5.2 Features Exposing the Unified Systems Facade](#1.5.2-features-exposing-the-unified-systems-facade)
+    - [1.6 Central architectural principle](#1.6-central-architectural-principle)
+    - [1.7 Architectural flow](#1.7-architectural-flow)
+- [2. Core concepts and terminology](#2.-core-concepts-and-terminology)
+- [3. Foundational CSPO semantic model](#3.-foundational-cspo-semantic-model)
+  - [3.1 Base entities](#3.1-base-entities)
+    - [3.1.1 Common Base Model Representation Statements](#3.1.1-common-base-model-representation-statements)
+    - [3.1.1.1 Base Model primitive entity object model](#3.1.1.1-base-model-primitive-entity-object-model)
+    - [3.1.2 Resources](#3.1.2-resources)
+    - [3.1.3 Occurrences](#3.1.3-occurrences)
+    - [3.1.4 Context, Subject, Predicate, Object Resources](#3.1.4-context,-subject,-predicate,-object-resources)
+      - [3.1.4.1 Context](#3.1.4.1-context)
+      - [3.1.4.2 Subject](#3.1.4.2-subject)
+      - [3.1.4.3 Predicate](#3.1.4.3-predicate)
+      - [3.1.4.4 Object](#3.1.4.4-object)
+  - [3.2 Statements](#3.2-statements)
+    - [3.2.1 Instance Definition Statements Interpretation](#3.2.1-instance-definition-statements-interpretation)
+    - [3.2.2 Hierarchical Statements Interpretation](#3.2.2-hierarchical-statements-interpretation)
+    - [3.2.3 Type Definition Statements Interpretation](#3.2.3-type-definition-statements-interpretation)
+    - [3.2.4 Statements Reification](#3.2.4-statements-reification)
+  - [3.3 Resource and occurrence semantics](#3.3-resource-and-occurrence-semantics)
+  - [3.4 Kinds](#3.4-kinds)
+    - [3.4.1 Kind type and state](#3.4.1-kind-type-and-state)
+      - [3.4.1.1 Kinds type and state Statements model](#3.4.1.1-kinds-type-and-state-statements-model)
+  - [3.5 Kinds as extensional functional definitions](#3.5-kinds-as-extensional-functional-definitions)
+  - [3.6 Kinds Statements Reification](#3.6-kinds-statements-reification)
+    - [3.6.1 Kind Declaration Statements](#3.6.1-kind-declaration-statements)
+    - [3.6.2 Kind Definition Statement Patterns](#3.6.2-kind-definition-statement-patterns)
+    - [3.6.3 Meta-Kinds and Grammar Hierarchies](#3.6.3-meta-kinds-and-grammar-hierarchies)
+  - [3.7 Kinds Aggregation](#3.7-kinds-aggregation)
+    - [3.7.1 Context Kind](#3.7.1-context-kind)
+    - [3.7.2 Subject Kind](#3.7.2-subject-kind)
+    - [3.7.3 Predicate Kind](#3.7.3-predicate-kind)
+    - [3.7.4 Object Kind](#3.7.4-object-kind)
+    - [3.8 Kinds as Grammatical and Functional Entities](#3.8-kinds-as-grammatical-and-functional-entities)
+- [4. Hierarchical Statements and contextual axes](#4.-hierarchical-statements-and-contextual-axes)
+  - [4.1 Purpose](#4.1-purpose)
+  - [4.2 Hierarchical structure](#4.2-hierarchical-structure)
+  - [4.3 ContextKind inference from SPO occurrence roles](#4.3-contextkind-inference-from-spo-occurrence-roles)
+  - [4.4 Upper hierarchy axes](#4.4-upper-hierarchy-axes)
+    - [4.4.1 Containment](#4.4.1-containment)
+    - [4.4.2 Ordering](#4.4.2-ordering)
+    - [4.4.3 Composition and n-ary relationship roles](#4.4.3-composition-and-n-ary-relationship-roles)
+    - [4.4.4 Type hierarchy](#4.4.4-type-hierarchy)
+    - [4.4.5 State hierarchy](#4.4.5-state-hierarchy)
+  - [4.5 Aggregation of Statements sharing a parent Statement](#4.5-aggregation-of-statements-sharing-a-parent-statement)
+  - [4.6 Root and upper hierarchy alignment Statements](#4.6-root-and-upper-hierarchy-alignment-statements)
+  - [4.7 Previous, Current, and Next (PCN) traversal](#4.7-previous-current-next-pcn-traversal)
+  - [4.8 Evidence-bounded hierarchy induction](#4.8-evidence-bounded-hierarchy-induction)
+  - [4.9 Hierarchical schemas and instances](#4.9-hierarchical-schemas-and-instances)
+- [5. Application Intelligence Augmentation pipeline](#5.-application-intelligence-augmentation-pipeline)
+  - [5.1 Three layers](#5.1-three-layers)
+    - [5.1.1 Unified Underlying Base Model](#5.1.1-unified-underlying-base-model)
+    - [5.1.2 Streaming Agents Augmentation Pipeline](#5.1.2-streaming-agents-augmentation-pipeline)
+  - [5.2 Layers Apply, Fold, Merge, and Unfold](#5.2-layers-apply,-fold,-merge,-and-unfold)
+  - [5.3 Resources Activation](#5.3-resources-activation)
+    - [5.3.1 Functional State IO](#5.3.1-functional-state-io)
+    - [5.3.1.1 Homoiconic Approach](#5.3.1.1-homoiconic-approach)
+  - [5.4 Layer-specific upper grammars](#5.4-layer-specific-upper-grammars)
+    - [5.4.1 Aggregation upper grammar](#5.4.1-aggregation-upper-grammar)
+    - [5.4.2 Alignment upper grammar](#5.4.2-alignment-upper-grammar)
+    - [5.4.3 Activation upper grammar](#5.4.3-activation-upper-grammar)
+  - [5.5 Augmentation Layers Agents](#5.5-augmentation-layers-agents)
+    - [5.5.1 Augmentation Orchestrator Service Agent](#5.5.1-augmentation-orchestrator-service-agent)
+    - [5.5.2 Aggregation Layer Service Agent](#5.5.2-aggregation-layer-service-agent)
+      - [5.5.2.1 Aggregation Layer Apply](#5.5.2.1-aggregation-layer-apply)
+      - [5.5.2.2 Aggregation Layer Fold](#5.5.2.2-aggregation-layer-fold)
+      - [5.5.2.3 Aggregation Layer Merge](#5.5.2.3-aggregation-layer-merge)
+      - [5.5.2.4 Aggregation Layer Unfold](#5.5.2.4-aggregation-layer-unfold)
+    - [5.5.3 Alignment Service Agent](#5.5.3-alignment-service-agent)
+      - [5.5.3.1 Alignment Layer Apply](#5.5.3.1-alignment-layer-apply)
+      - [5.5.3.2 Alignment Layer Fold](#5.5.3.2-alignment-layer-fold)
+      - [5.5.3.3 Alignment Layer Merge](#5.5.3.3-alignment-layer-merge)
+      - [5.5.3.4 Alignment Layer Unfold](#5.5.3.4-alignment-layer-unfold)
+    - [5.5.4 Activation Service Agent](#5.5.4-activation-service-agent)
+      - [5.5.4.1 Activation Layer Apply](#5.5.4.1-activation-layer-apply)
+      - [5.5.4.2 Activation Layer Fold](#5.5.4.2-activation-layer-fold)
+      - [5.5.4.3 Activation Layer Merge](#5.5.4.3-activation-layer-merge)
+      - [5.5.4.4 Activation Layer Unfold](#5.5.4.4-activation-layer-unfold)
+    - [5.5.5 Helper Services](#5.5.5-helper-services)
+      - [5.5.5.1 Registry Service](#5.5.5.1-registry-service)
+      - [5.5.5.2 Naming Service](#5.5.5.2-naming-service)
+      - [5.5.5.3 Index Service](#5.5.5.3-index-service)
+    - [5.5.6 Cross-layer component collaboration](#5.5.6-cross-layer-component-collaboration)
+- [6. Messaging and streaming infrastructure](#6.-messaging-and-streaming-infrastructure)
+  - [6.1 Messaging model](#6.1-messaging-model)
+  - [6.2 Stream topics and agents](#6.2-stream-topics-and-agents)
+  - [6.3 Reliability requirements](#6.3-reliability-requirements)
+  - [6.4 Messaging Pipeline](#6.4-messaging-pipeline)
+    - [6.4.1 Base Model Messages Format Representation](#6.4.1-base-model-messages-format-representation)
+- [7. Functional Merge Components Approaches](#7.-functional-merge-components-approaches)
+  - [7.1 Semantic Grammar Engine component-driven functional merge](#7.1-semantic-grammar-engine-component-driven-functional-merge)
+    - [7.1.1 Inputs and outputs](#7.1.1-inputs-and-outputs)
+  - [7.2 FCA component-driven functional merge](#7.2-fca-component-driven-functional-merge)
+    - [7.2.1 Inputs and outputs](#7.2.1-inputs-and-outputs)
+  - [7.3 CPPE component-driven functional merge](#7.3-cppe-component-driven-functional-merge)
+    - [7.3.1 Inputs and outputs](#7.3.1-inputs-and-outputs)
+  - [7.4 ML component-driven functional merge](#7.4-ml-component-driven-functional-merge)
+    - [7.4.1 Inputs and outputs](#7.4.1-inputs-and-outputs)
+  - [7.5 Layer/component collaboration](#7.5-layer-component-collaboration)
+- [8. Datasources](#8.-datasources)
+  - [8.1 Datasource adapters](#8.1-datasource-adapters)
+    - [8.1.1 State / IO Functional Monadic Approach](#8.1.1-state-io-functional-monadic-approach)
+- [9. Unified API facade and agent integration](#9.-unified-api-facade-and-agent-integration)
+  - [9.1 Dynamic Contexts and Interactions API](#9.1-dynamic-contexts-and-interactions-api)
+  - [9.2 Resource representation and navigational state](#9.2-resource-representation-and-navigational-state)
+  - [9.3 MCP binding](#9.3-mcp-binding)
+  - [9.4 Distributed identity and endpoint discovery](#9.4-distributed-identity-and-endpoint-discovery)
+  - [9.5 Dynamic API Endpoints](#9.5-dynamic-api-endpoints)
+    - [9.5.1 Resource Representation and Navigational State](#9.5.1-resource-representation-and-navigational-state)
+    - [9.5.2 State / IO Functional Monadic Approach](#9.5.2-state-io-functional-monadic-approach)
+  - [9.6 Dynamic API Endpoints Dynamic Frontend](#9.6-dynamic-api-endpoints-dynamic-frontend)
+- [10. Semantic Grammar Engine](#10.-semantic-grammar-engine)
+  - [10.1 Purpose and scope](#10.1-purpose-and-scope)
+  - [10.2 Semantic grammar model](#10.2-semantic-grammar-model)
+  - [10.3 Kinds, productions, and semantic resolution](#10.3-kinds-productions-and-semantic-resolution)
+    - [10.3.1 Kinds as nonterminals and resolvers](#10.3.1-kinds-as-nonterminals-and-resolvers)
+    - [10.3.2 Productions as semantic objects](#10.3.2-productions-as-semantic-objects)
+    - [10.3.3 Polymorphism and progressive completeness](#10.3.3-polymorphism-and-progressive-completeness)
+  - [10.4 Statement foundation and self-description](#10.4-statement-foundation-and-self-description)
+    - [10.4.1 CSPO graph model](#10.4.1-cspo-graph-model)
+    - [10.4.2 Grammar represented in the semantic model](#10.4.2-grammar-represented-in-the-semantic-model)
+  - [10.5 Levels of grammatical inference](#10.5-levels-of-grammatical-inference)
+  - [10.6 Descriptive grammar and generative grammar](#10.6-descriptive-grammar-and-generative-grammar)
+    - [10.6.1 Descriptive grammar](#10.6.1-descriptive-grammar)
+    - [10.6.2 Generative grammar](#10.6.2-generative-grammar)
+  - [10.7 Grammar induction and repository lifecycle](#10.7-grammar-induction-and-repository-lifecycle)
+    - [10.7.1 Induction evidence](#10.7.1-induction-evidence)
+    - [10.7.2 Induction process](#10.7.2-induction-process)
+    - [10.7.3 Candidate production operations](#10.7.3-candidate-production-operations)
+    - [10.7.4 Grammar repository and evolution](#10.7.4-grammar-repository-and-evolution)
+  - [10.8 Parsing, interpretation, and validation](#10.8-parsing-interpretation-and-validation)
+    - [10.8.1 Recognition and derivation are separate](#10.8.1-recognition-and-derivation-are-separate)
+    - [10.8.2 Dynamic graph parsing](#10.8.2-dynamic-graph-parsing)
+    - [10.8.3 Anomalies and grammar mismatch](#10.8.3-anomalies-and-grammar-mismatch)
+  - [10.9 Layer-specific upper grammars](#10.9-layer-specific-upper-grammars)
+    - [10.9.1 Aggregation](#10.9.1-aggregation)
+    - [10.9.2 Alignment](#10.9.2-alignment)
+    - [10.9.3 Activation](#10.9.3-activation)
+  - [10.10 Semantic derivation and transformation](#10.10-semantic-derivation-and-transformation)
+  - [10.11 Parser object models and runtime contract](#10.11-parser-object-models-and-runtime-contract)
+  - [10.12 Provenance, reproducibility, and truth maintenance](#10.12-provenance-reproducibility-and-truth-maintenance)
+  - [10.13 Core SGE responsibilities](#10.13-core-sge-responsibilities)
+  - [10.14 Governing invariants](#10.14-governing-invariants)
+- [11. Formal Concept Analysis (FCA) Component](#11.-formal-concept-analysis-fca-component)
+  - [11.1 Purpose](#11.1-purpose)
+  - [11.2 Complementary formal contexts](#11.2-complementary-formal-contexts)
+  - [11.3 Schema inference workflow](#11.3-schema-inference-workflow)
+  - [11.4 Incremental FCA and safeguards](#11.4-incremental-fca-and-safeguards)
+  - [11.5 Formal context](#11.5-formal-context)
+  - [11.6 Formal concepts](#11.6-formal-concepts)
+  - [11.7 FCA-driven grammar induction](#11.7-fca-driven-grammar-induction)
+  - [11.8 FCA-driven merge](#11.8-fca-driven-merge)
+  - [11.9 Incremental FCA](#11.9-incremental-fca)
+- [12. Contextual Prime Product Embeddings (CPPE) Component](#12.-contextual-prime-product-embeddings-cppe-component)
+  - [12.1 Purpose](#12.1-purpose)
+  - [12.2 Prime identifiers and Resource embeddings](#12.2-prime-identifiers-and-resource-embeddings)
+  - [12.3 Relational Context Vectors and schema archetypes](#12.3-relational-context-vectors-and-schema-archetypes)
+  - [12.4 CPPE operators](#12.4-cppe-operators)
+  - [12.5 Instance checking and subsumption](#12.5-instance-checking-and-subsumption)
+  - [12.6 Property-chain composition](#12.6-property-chain-composition)
+  - [12.7 Graph pipeline algebra and stream actions](#12.7-graph-pipeline-algebra-and-stream-actions)
+  - [12.8 Numerical querying and traversal](#12.8-numerical-querying-and-traversal)
+  - [12.9 Role and constraints](#12.9-role-and-constraints)
+  - [12.10 FCA and CPPE cooperation](#12.10-fca-and-cppe-cooperation)
+- [13. Machine Learning (ML) Component](#13.-machine-learning-ml-component)
+  - [13.1 Purpose](#13.1-purpose)
+  - [13.2 Graph-derived features and training evidence](#13.2-graph-derived-features-and-training-evidence)
+  - [13.3 Layer-specific ML responsibilities](#13.3-layer-specific-ml-responsibilities)
+    - [13.3.1 Aggregation — classification](#13.3.1-aggregation-classification)
+    - [13.3.2 Alignment — clustering](#13.3.2-alignment-clustering)
+    - [13.3.3 Activation — regression](#13.3.3-activation-regression)
+  - [13.4 Runtime and implementation option: Apache Spark](#13.4-runtime-and-implementation-option-apache-spark)
+  - [13.5 Model governance and semantic materialization](#13.5-model-governance-and-semantic-materialization)
+
+---
+
+## Document conventions {#document-conventions}
+
+The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** express requirement strength.
+
+This specification consolidates the two source documents. Repeated proposals have been unified; compatible concepts have been retained; implementation-dependent proposals are identified as design choices or validation items rather than asserted as proven properties. The framework is an inferred semantic integration and execution layer over existing applications, not a replacement canonical database or a CRUD schema merger.
+
+# 1\. Purpose and scope {#1.-purpose-and-scope}
+
+## 1.1 Purpose {#1.1-purpose}
+
+The framework ingests semantic graph data exported from heterogeneous application backends, represents it in a common Context–Subject–Predicate–Object (CSPO) model, and progressively derives:
+
+1. Resource and occurrence classifications;  
+2. reusable structural and semantic Kinds;  
+3. dimensional and cross-source correspondences;  
+4. hierarchical semantic productions and grammars;  
+5. unified resource views and application relationships;  
+6. contextual roles, actors, interactions, and behavior definitions;  
+7. executable interaction boundaries and materialized state transitions.
+
+The framework exposes the resulting integrated model through discoverable APIs and agent-facing interfaces while preserving links to source data, provenance, rules, and derivations.
+
+## 1.2 Architectural vision {#1.2-architectural-vision}
+
+The framework is a semantic augmentation layer operating alongside existing applications. It reverse-engineers relevant parts of their data and behavior into an executable semantic model. It can expose intra-application and inter-application use cases without requiring the underlying applications to be replaced.
+
+The unified facade is semantic rather than CRUD-oriented:
+
+- **Resource views** expose integrated read models;  
+- **Contexts and Interactions** expose contextual operations and state transitions;  
+- **Roles and Actors** describe participation in interactions;  
+- **Derivations and provenance** connect inferred results to source Statements, grammar versions, rules, and application resources.
+
+## 1.3 In scope {#1.3-in-scope}
+
+- RDF triple/quad ingestion and datasource adaptation;  
+- the Resource, Occurrence, Statement, and Kind base model;  
+- CSPO role typing and reification;  
+- hierarchical Statements and contextual axes;  
+- Kind discovery, retrieval, classification, and functional resolution;  
+- semantic grammar representation, induction, parsing, and generation;  
+- Aggregation, Alignment, and Activation augmentation layers;  
+- dimensional facts and state-transition networks;  
+- Formal Concept Analysis (FCA), CPPE, set operations, and optional ML/LLM assistance;  
+- grammar-driven merge, ontology matching, and semantic translation;  
+- behavioral productions and state-transition materialization;  
+- provenance, truth maintenance, versioning, replay, and incremental processing;  
+- dynamic APIs, messaging, registries, indexing, and MCP integration.
+
+## 1.4 Out of scope unless separately specified {#1.4-out-of-scope-unless-separately-specified}
+
+- Replacing source application databases;  
+- assuming every datasource supports transactional write-back;  
+- treating inferred equivalence as permission to merge or overwrite source records;  
+- authorizing business operations merely because a grammar recognizes them;  
+- claiming causal relationships from structural co-occurrence alone;  
+- prescribing a specific programming language, RDF store, stream broker, FCA library, or parser implementation.
+
+## 1.5 Summary {#1.5-summary}
+
+This document describes a semantic RDF based data integration and intelligence framework proposal. By means of an Aggregation, Alignment and Activation Augmentation pipeline layers graphs stream processing in the form of Context, Subject, Predicate, Object Quad Statements inputs: Infer graph Resource types, Occurrence Roles (Aggregation Augmentation Pipeline Layer). Merge / cluster equivalent entities, complete missing attributes / links / relationships (Alignment Augmentation Pipeline Layer). Infer Use Case types: Contexts / Roles, and Use Case executions: Interactions / Actors (Activation Augmentation PIpeline layer).
+
+From raw source graph data in the form of RDF Statements, from any backend / datasource capable of being exported into an (RDF) graph, obtain an executable representation of the underlying models: integrated applications backends / datasources graph representations. Intra and inter integrated applications Use Cases will be discovered and exposed through an unified Contexts and Interactions API Facade.
+
+The underlying integrated applications backends / datasources are kept in sync with this framework inferences and Context(s) Interaction(s) data and state flows and transforms. The integrated applications keep working, reflecting changes made via these integration mechanisms, while this framework behaves as an interaction integration “agent”, capable of viewing and exposing an unified integration view of all the underlying integrated applications for further development of inter / intra application integration use cases.
+
+A unified integration facade is generated from the semantic Contexts and Interactions inferred over the integrated datasource graph. Resource views expose the resulting integrated state; Interaction endpoints expose executable Contexts and state transitions; and each facade operation remains connected to the underlying Statements, Rules and application resources from which it was inferred.
+
+The integrated facade is not a canonical CRUD API generated from a merged database schema. It is a semantic interaction facade generated from inferred Resources, Kinds, Relationships, Contexts, Roles, Actors and Interactions. Resource views provide unified read access, while Activation provides contextual operations whose execution may span multiple underlying applications.
+
+This can be regarded as “reverse engineering” of business applications rendering them in an executable semantic model, which can run in parallel with original business applications, thus providing means for outlining potential inter-applications integration use cases.
+
+### 1.5.1 Infer Intra and Inter Application Use Cases {#1.5.1-infer-intra-and-inter-application-use-cases}
+
+* **Intra-Application Schema and Type Discovery (Data Aggregation)**: Raw RDF graph statements exported from individual backend data sources can be processed to infer hidden object types, property definitions, and relational schemas. For example, analyzing raw triple statements like (:dev1, :worksOn, :projA) allows the framework to infer a structural DeveloperWorksOnProject schema with defined domain (Developer) and range (Project) types.  
+    
+* **Inter-Application Entity and Identity Resolution (Information Alignment)**: Equivalent entities and relationships across disparate backend streams can be merged, filling in missing attributes or cross-system links. This includes discovering structural analogies across different domain contexts, such as recognizing that Employee is to Employer in a corporate backend as Student is to School in an academic backend.  
+    
+* **State Transition and Event Flow Tracking (Information Alignment)**: Sequential data updates within or across applications can be mapped into ordered state networks. For instance, tracking previous, current, and next (PCN) states allows systems to infer behavioral paths like (Single, Marriage, Married) or employment cycles like (Unemployed, Employment, Employee). This knowledge is dimensionally aggregated by means of the Alignment Dimensional Facts Model View.  
+    
+* **Cross-System DCI Contexts and Role Executions (Knowledge Activation)**: Inter-application interactions are mapped into executable Data-Context-Interaction (DCI) contexts. Multi-department operational scenarios—such as linking employee role definitions, position timelines, and departmental interactions—are unified into an executable context statement like (EmploymentContextCK, EmploymentInteractionSK, EmploymentPositionRolePK, EmploymentEmployeeActorOK).  
+    
+* The framework infers Use Case types by modeling them as Contexts and Roles.  
+    
+* The framework infers Use Case executions by modeling them as Interactions and Actors.  
+    
+* By utilizing FCA / CPPE (deterministic), Machine Learning and LLMs, the system can estimate or infer state transitions and interaction outcomes directly from contextual information.  
+    
+* Using Alignment layer Dimensional Features, the framework infers types and instances of state transition networks (Previous, Current, Next) based on events, enabling the system to recognize structural hierarchies and contextual behaviors.  
+    
+* Through FCA (Formal Concept Analysis)  and CPPE, the framework infers relational schemas and upper-level ontology structures from observed statement patterns, providing the semantic vocabulary for roles and interactions.
+
+### 1.5.2 Features Exposing the Unified Systems Facade {#1.5.2-features-exposing-the-unified-systems-facade}
+
+* **Augmentation and Augmentation layers domain models**: Augmentation orchestrator agent holds a representation of the state of the entire pipeline in a common unified Base Model representation. Each layer is responsible for the interpretation of those graph statements into its own domain view model, merging and publishing the results back “unfolded” into the Augmentation Base Model representation.  
+* **Dynamic Contexts and Interactions API**: A HAL-like / Representational (Conversation) State Transfer (REST) discoverable API layer that renders user interfaces and execution boundaries directly over activated knowledge statements. It exposes both system states (nouns/properties) and role behaviors (verbs) to represent interactive workflows dynamically. The framework exposes HAL-like or REST discoverable behavior APIs over activated knowledge statements, rendering message-driven interfaces for context interaction instances and role executions.  
+* **Reactive Stream Augmentation Pipeline**: An asynchronous messaging pipeline operating across Aggregation, Alignment, and Activation layers by a shared Augmentation topic (blackboard) that processes source data through fold, merge and unfold stream operations. This keeps underlying backends in sync with inferred context and state changes while exposing a unified integration view.  
+* **Model Context Protocol (MCP) Binding**: An interface layer that exposes discovered domain resources, alignment tools, and executable DCI interactions as context-aware tool endpoints for external AI agents and LLMs. This feature exposes the discovered semantic resources, contexts, and executable interactions as discoverable tool interfaces, allowing external AI agents and LLMs to dynamically inspect and trigger behaviors exposed by the unified API.  
+* **Distributed DID Registry and Endpoint Discovery**: A W3C Decentralized Identifier (DID) and DID Document registry layer that manages global resource identities, tracks data provenance, and advertises system service capabilities across administrative boundaries. DIDs establish cross-boundary identity and act as a distributed semantic registry, allowing the framework to advertise semantic business capabilities, synchronize graph states, and discover service endpoints across independently managed data sources.  
+* **CPPE Numerical Index and Query Engine**: A deterministic arithmetic indexing and candidate-query mechanism that uses Contextual Prime Product Embeddings for subgraph candidate filtering (via prime divisibility / remainder), common-factor comparison, and type-pattern screening. These operations can prioritize graph candidates but do not guarantee constant-time execution, replace graph or grammar validation, or independently establish type subsumption. A candidate state-transition signature may trigger further evaluation of a declared activation pattern; it does not itself authorize or execute the activation.  
+* **Formal Grammars:** The system utilizes dynamic inferred grammatical production rules to formalize stream processing, evaluating rules and parsing raw statements to dynamically generate prompts, contextual rules, and interaction executions. This is the core of the “merge” operation of Augmentation Pipeline Layers, parameterized with an “upper” grammar for each Augmentation Layer (Aggregation, Alignment, Activation layers grammars / domain view models).  
+* **RDF, RDFS, OWL, and SPARQL:** These standardized graph infrastructures guarantee universal interoperability, allowing the facade to ingest, match, and query raw data streams from any legacy backend capable of exporting an RDF graph. Augmentation Base Model state and Aggregation, Alignment and Activation domain views state are persisted and retrieved from compatible Triple (Quad) stores with reads / writes wrapped into a functional monadic State / IO fashion.
+
+Based on the provided specification, intra- and inter-application use cases are inferred primarily through the "Activation" (Knowledge) phase of the framework's Augmentation semantic stream processing pipeline, while multiple specific implementation techniques are leveraged to expose these as a unified systems facade.
+
+The pipeline integrates source system data through three sequential stream processing stages:
+
+* **Aggregation (Data Layer):** The framework ingests raw Context, Subject, Predicate, Object (CSPO) RDF Resource statements from the source systems and infers foundational types and roles (Kinds). In the employment example, raw data is aggregated into production properties like EmploymentContextKind, EmployeeSubjectKind, EmploymentRelationshipPredicateKind, and EmployerObjectKind.  
+* **Alignment (Information Layer):** The pipeline aligns these aggregated properties to establish dimensional facts rules, ontology matches, and links. It builds dimensional facts statements by aggregating elements such as an EmploymentDimension (Context), an EmployeePositionFact (Subject), EmployeeDepartmentAxis (Predicate) and DepartmentAxisValue (Object). The actual Alignment layer process is leveraged by the Semantic Grammars execution engine.  
+* **Activation (Knowledge Layer):** The framework materializes the aligned rules into executable / executed use case roles, and interaction actors. For example, it translates the HR domain example rules into active contexts, producing statements that define the :anEmployment (DCI Interaction), Employment (DCI Context), EmployeeRole (Role), and :anEmployee (Actor). The actual behavior execution models, the state transitions statements materialization is leveraged by the Semantic Grammars execution engine.
+
+By folding, merging and unfolding these statement streams, the pipeline infers resource types, matches equivalent entities across disparate datasources, and completes missing attributes to expose the resulting behaviors as a unified, executable Activation domain model.
+
+**Folding:** Convert Base Model graph representations into layers domain specific views of the model.
+
+**Merge:** Apply Semantic Grammar execution engine to folded graph representation parameterized by the layers specific domain view “upper” grammar.
+
+**Unfold:** Convert merged folded graph representation back into Augmentation Base Model schema for publishing.
+
+### 1.6 Central architectural principle {#1.6-central-architectural-principle}
+
+The CSPO Base Model is both:
+
+1. The semantic substrate being interpreted.  
+2. The recursive representation of grammars, productions, recognitions, and derivations used to interpret it.
+
+Each Augmentation Pipeline layer supplies an upper grammar derived from its folded domain-view schema. That grammar governs recognition, resolution, validation, and semantic merging appropriate to the layer's responsibilities.
+
+The Semantic Grammar Engine (SGE) implements these operations as functional, monadic, reactive computations over Statement streams.
+
+### 1.7 Architectural flow {#1.7-architectural-flow}
+
+The overall flow is:
+
+1. CSPO Base Model.  
+2. Resource Occurrence discovery.  
+3. Kind retrieval and resolution.  
+4. Hierarchical Statement recognition.  
+5. Grammar induction and/or selection.  
+6. Dynamic parsing.  
+7. Semantic resolution and derivation.  
+8. Grammar-driven layer merge.  
+9. Unfolding and domain-view projection.  
+10. Provenance publication.
+
+The implementation should favor immutable semantic values, pure transformations, explicit computational state, and controlled effects.
+
+# 2\. Core concepts and terminology {#2.-core-concepts-and-terminology}
+
+| Term | Meaning |
+| :---- | :---- |
+| Resource | Identifiable semantic entity, normally addressed by a URI. |
+| Occurrence | A Resource participating in a particular Statement context and role. |
+| Statement | A reified semantic occurrence with Context, Subject, Predicate, and Object positions. |
+| CSPO | The four positional roles: Context, Subject, Predicate, Object. |
+| Kind | A classification/generalization over occurrences and their shared structural attributes and values; also a grammar nonterminal and potential functional resolver. |
+| Raw Statement | An ordinary source assertion represented in CSPO form. |
+| Hierarchical Statement | A Statement that represents or participates in containment, ordering, dependency, or another structural relation between Statements. |
+| Production | A reusable specification for recognizing, composing, constraining, or deriving a semantic structure. |
+| Production occurrence | A concrete structure recognized or generated by a production. |
+| Grammar | A versioned collection of symbols, productions, constraints, attributes, and resolution semantics. |
+| Derivation | A recorded process that produces an interpretation, alignment, inferred Statement, or state transition from input evidence and rules. |
+| Upper grammar | A layer-specific grammar describing the structures and constraints of a domain-view model. |
+| Dimensional fact | An Alignment-layer representation of related dimensions, axes, values, and contextual facts. |
+| Context | Both a CSPO position and, in the Activation model, a semantic boundary within which roles and interactions are interpreted. |
+| Interaction | An executable or observed behavior in an Activation context. |
+| Role / Actor | A role describes a participant's function in an Activation Context; an actor is a participant occurrence performing that role in an Activation Interaction. |
+
+# 3\. Foundational CSPO semantic model {#3.-foundational-cspo-semantic-model}
+
+The original Resource → Occurrence → Statement → Kind conceptual hierarchy remains foundational.
+
+The engine distinguishes:
+
+- Resource identity.  
+- Resource Occurrence.  
+- Statement identity and assertion.  
+- Kind classification and semantic interpretation.
+
+Resource Occurrences are important entry points from which candidate Kinds can be retrieved.
+
+Kinds remain representable within the Base Model rather than existing exclusively as parser-specific symbols.
+
+## 3.1 Base entities {#3.1-base-entities}
+
+The Augmentation Pipeline is responsible for a publish / subscribe event mechanism over the common Base Model entities and Statements. The Base Model is a semantic RDF graph, and **RDF/XML is its standard interchange and message serialization**. RDF is the graph model; RDF/XML is the XML serialization of that graph. The XML element order, namespace prefixes, whitespace, and document layout MUST NOT be treated as semantic identity or ordering.
+
+The Aggregation, Alignment, and Activation layers consume Base Model messages, fold their reified CSPO Statements into their respective domain views, perform layer-specific semantic processing through the Semantic Grammar Engine, and unfold accepted domain-view results back into Base Model RDF/XML Statements. Both the common Base Model and each layer's domain-view graph are represented as RDF and exchanged in RDF/XML. A layer's vocabulary and upper grammar determine its domain semantics; RDF/XML provides the common graph serialization mechanism.
+
+The Base Model is the shared semantic integration representation. Layer graphs are accumulated domain views over it, not competing canonical models. Each layer MUST retain references to the Base Model Resources, Occurrences, Statements, and provenance from which a domain-view structure was derived.
+
+The base model consists of:
+
+```
+class Resource
++ ID : URI
++ primeID : BigInteger
++ occurrences : Occurrence[]
++ apply(res: Resource[]) : Resource[]
+
+class Occurrence extends Resource
++ player : Resource?          // omitted when the Occurrence is itself a Statement
++ occurrenceContext : Statement
++ role : Kind
+
+class Statement extends Occurrence
++ context : Occurrence        // hierarchical Context directly references the parent Statement object
++ contextRole : ContextKind?  // role of this child-to-parent Context membership
++ subject : Occurrence
++ predicate : Occurrence
++ object : Occurrence
+
+// Holds all a Resource’s Context Occurrences
+class Context extends Resource
+
+// Holds all a Resource’s Subject Occurrences
+class Subject extends Resource
+
+// Holds all a Resource’s Predicate Occurrences
+class Predicate extends Resource
+
+// Holds all a Resource’s Object Occurrences
+class Object extends Resource
+
+abstract class Kind<PlayerType extends Resource,
+          AttributeType extends Resource,
+          ValueType extends Resource> extends Resource
+getPlayers : PlayerType[]
+getAttributes(player : PlayerType) : AttributeType[]
+getValues(player : PlayerType, attribute : AttributeType) : ValueType[]
+getKindStatements() : Statement[]
+getOccurrences() : Occurrence[]
+
+// Positional Kind families are generic over the layer-specific grammar types
+// occupying their player, attribute, and value roles.
+abstract class ContextKind<PlayerType extends Resource,
+          AttributeType extends Resource,
+          ValueType extends Resource>
+    extends Kind<PlayerType, AttributeType, ValueType>
+
+abstract class SubjectKind<PlayerType extends Resource,
+          AttributeType extends Resource,
+          ValueType extends Resource>
+    extends Kind<PlayerType, AttributeType, ValueType>
+
+abstract class PredicateKind<PlayerType extends Resource,
+          AttributeType extends Resource,
+          ValueType extends Resource>
+    extends Kind<PlayerType, AttributeType, ValueType>
+
+abstract class ObjectKind<PlayerType extends Resource,
+          AttributeType extends Resource,
+          ValueType extends Resource>
+    extends Kind<PlayerType, AttributeType, ValueType>
+
+// Base Model primitive specializations retain the original CSPO contracts.
+type BaseContextKind  = ContextKind<SubjectKind, PredicateKind, ObjectKind>
+type BaseSubjectKind  = SubjectKind<Subject, Predicate, Object>
+type BasePredicateKind = PredicateKind<Predicate, Subject, Object>
+type BaseObjectKind   = ObjectKind<Object, Predicate, Subject>
+```
+
+A Resource is identified independently of any one role it plays. Its Occurrences record its participation in Statements. The same Resource MAY occur in different CSPO positions and therefore participate through different role Kinds.
+
+The Context, Subject, Predicate, and Object abstractions are positional views over Resource occurrences; they are not necessarily four disjoint kinds of underlying entity.
+
+### 3.1.1 Common Base Model Representation Statements {#3.1.1-common-base-model-representation-statements}
+
+**Base Model Statements:**
+
+```
+Resource : (Resource, Statement, Occurrence, Kind)
+Statement : (Occurrence, Occurrence, Occurrence, Occurrence)
+Occurrence : (Occurrence, Statement, Resource, Kind)
+Kind : (Kind, Resource, Statement, Occurrence)
+Context : (Context, Statement, Occurrence, Resource)
+Subject : (Subject, Statement, Occurrence, Resource)
+Predicate : (Predicate, Statement, Occurrence, Resource)
+Object : (Object, Statement, Occurrence, Resource)
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)
+SubjectKind : (SubjectKind, Subject, Predicate, Object)
+PredicateKind : (PredicateKind, Predicate, Subject, Object)
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
+```
+
+The common Base Model Statements above are serialized as URI-identified, reified RDF resources. A Base Model Statement MUST retain its own stable URI and expose its four CSPO positions through links to the corresponding Occurrence objects. An ordinary Resource-backed Occurrence identifies its participating Resource (`player`), role Kind, and occurrence Context. A Statement also extends Occurrence, so a Statement object can itself directly occupy a CSPO position. In a hierarchical Statement, the Context position therefore references the parent Statement object directly; no intermediate Context position with `player=parentStatement` is required. The child Statement's `contextRole` identifies the inferred or declared ContextKind of that parent relationship. This makes the Statement itself addressable for provenance, hierarchy, ordering, derivation, retraction, and references from other Statements.
+
+The following RDF/XML is illustrative. The `bm` namespace is a specification namespace placeholder; the deployed namespace URI MUST be stable and versioned. The CSPO links point to Occurrence objects. An ordinary occurrence may be a distinct Occurrence resource whose `player` points to a Resource; a hierarchical Context link may point directly to a parent Statement URI because a Statement is itself an Occurrence:
+
+```xml
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:bm="https://example.org/augmentation/base-model#">
+  <rdf:Description rdf:about="urn:statement:employment:001">
+    <rdf:type rdf:resource="https://example.org/augmentation/base-model#Statement"/>
+    <bm:contextOccurrence rdf:resource="urn:occurrence:context:001"/>
+    <bm:subjectOccurrence rdf:resource="urn:occurrence:subject:001"/>
+    <bm:predicateOccurrence rdf:resource="urn:occurrence:predicate:001"/>
+    <bm:objectOccurrence rdf:resource="urn:occurrence:object:001"/>
+    <bm:assertionStatus>observed</bm:assertionStatus>
+  </rdf:Description>
+
+  <rdf:Description rdf:about="urn:occurrence:subject:001">
+    <rdf:type rdf:resource="https://example.org/augmentation/base-model#Occurrence"/>
+    <bm:player rdf:resource="urn:resource:employee:42"/>
+    <bm:roleKind rdf:resource="urn:kind:SubjectKind:Employee"/>
+    <bm:occurrenceContext rdf:resource="urn:statement:employment:001"/>
+  </rdf:Description>
+</rdf:RDF>
+```
+
+A hierarchical child uses the parent Statement directly in its Context position:
+
+```xml
+<rdf:Description rdf:about="urn:statement:argentina">
+  <rdf:type rdf:resource="https://example.org/augmentation/base-model#Statement"/>
+  <bm:contextOccurrence rdf:resource="urn:statement:south-america"/>
+  <bm:contextRoleKind rdf:resource="urn:kind:ContextKind:Location"/>
+  <bm:subjectOccurrence rdf:resource="urn:occurrence:subject:buenos-aires"/>
+  <bm:predicateOccurrence rdf:resource="urn:occurrence:predicate:located-in"/>
+  <bm:objectOccurrence rdf:resource="urn:occurrence:object:argentina"/>
+</rdf:Description>
+```
+
+The `urn:statement:south-america` resource is the Context-position Occurrence itself because it is a Statement; no separate Occurrence resource with a `bm:player` link to it is created.
+
+The example shows the reified CSPO structure and one ordinary Resource-backed Occurrence. A complete message MUST include or reference all four CSPO positions and the Resources, Kinds, and supporting Statements required to interpret them. For a hierarchical Statement, `bm:contextOccurrence` MAY point directly to the parent Statement URI, and `bm:contextRoleKind` identifies the hierarchy ContextKind; the parent is not reached through an Occurrence `player` field. Where a conventional RDF triple projection is also exposed, standard RDF reification properties MAY be supplied as a compatibility projection. They MUST NOT replace the canonical four-position CSPO links or the Statement URI.
+
+The serialization profile MUST preserve URI identity, datatype and language information for literal-valued source data, source and graph context, Occurrence role Kind, Statement status, derivation links, and provenance. A source blank node that must survive beyond one import scope MUST be assigned a stable scoped identifier before it is referenced across messages. The CSPO Context is a semantic position in the Base Model; it MUST NOT be assumed to be identical to an RDF named-graph boundary.
+
+RDF/XML is graph-based: RDF statement order is not semantic order. Any ordering or containment required by the model MUST be represented by explicit reified Statements and hierarchical relationships, not by XML sibling order. Producers SHOULD emit the canonical RDF/XML profile used by the grammar transformations. Consumers MUST resolve RDF namespace URIs and Resource URIs rather than relying on chosen prefixes, serialization order, or whitespace.
+
+### 3.1.1.1 Base Model primitive entity object model {#3.1.1.1-base-model-primitive-entity-object-model}
+
+The Base Model parser MUST construct a typed, graph-preserving `BaseModelObjectModel` from validated RDF/XML Base Model Statements. This object model is the primitive entity representation used by the Orchestrator and by every augmentation layer. It is the common semantic substrate on which the Aggregation, Alignment, and Activation grammars build their own domain Kinds, productions, and typed object models. RDF/XML remains the interchange and persistence representation. The object model MUST NOT introduce a second identity system or replace the reified Statement graph.
+
+The Base Model is defined by a fixed primitive entity vocabulary and structural profile, not by a layer-style set of grammar root Kinds. Its primitive entities and positional concepts include:
+
+- **Resource:** the identity-bearing semantic entity, addressed by URI and optionally associated with a prime ID;  
+- **Occurrence:** a distinct participation in a Statement, normally retaining its player Resource, occurrence Context, CSPO position / role Kind, and applicable provenance; when the participating occurrence is itself a Statement, that Statement object is referenced directly and no additional `player` indirection is required;  
+- **Statement:** an identifiable, reified semantic occurrence whose Context, Subject, Predicate, and Object positions reference Occurrences, including a parent Statement directly in a hierarchical Context position;  
+- **Kind:** the primitive semantic entity used to represent classifications and domain-level Kind definitions;  
+- **Context, Subject, Predicate, and Object:** the four positional projections over Resource Occurrences, not disjoint Resource identity spaces;  
+- **ContextKind, SubjectKind, PredicateKind, and ObjectKind:** the primitive CSPO role-Kind families used to type participation in the four positions.
+
+These Base Model entities and role families are primitive metamodel concepts. The Base Model has no layer-style upper grammar and no Base Model `RootKindSet`. In particular, `ContextKind`, `SubjectKind`, `PredicateKind`, and `ObjectKind` describe the primitive CSPO role system; they are not the root Kinds of Aggregation, Alignment, or Activation.
+
+The conceptual object model contains URI-keyed collections or indexes for:
+
+- **Resource objects:** identity-bearing Resources, including their URI, optional prime ID, and references to their Occurrences;  
+- **Occurrence objects:** each distinct participation of a Resource in a Statement, retaining its player Resource, Statement context, CSPO position / role Kind, and applicable provenance;  
+- **Statement objects:** each reified Statement occurrence, retaining its own identity and references to its Context, Subject, Predicate, and Object Occurrences;  
+- **Kind objects:** the primitive Kind entity and all domain-specific Kind Resources represented in the graph, together with their reified definitions, hierarchy, and functional-resolution references.
+
+A Statement object MUST preserve the four CSPO references as distinct Occurrence positions. A Resource-backed Occurrence object MUST remain distinct from the Resource that it references. A Statement may itself be the Occurrence referenced by a hierarchical Context position; in that case the Statement URI is the direct reference and there is no intervening `player` field. Context, Subject, Predicate, and Object are positional projections over Occurrences and MUST NOT be treated as disjoint Resource identity spaces. A Resource participating in several Statements or CSPO positions MUST therefore remain one Resource with the corresponding distinct Occurrence objects.
+
+Layer-defined Kinds such as `Class`, `Instance`, `Attribute`, `Value`, `Dimension`, `Fact`, `Axis, AxisValue, Context`, `Interaction`, `Role`, and `Actor` are represented as Base Model Resources / Kind entities and are defined through reified Base Model Statements. Their meaning as root Kinds, however, is established only within the corresponding layer's versioned upper grammar. The Base Model object model stores and links these Kind Resources without assigning them to a Base Model root-Kind registry.
+
+The primitive parser MUST retain source Statement identity, source context, assertion / derivation status, temporal and version metadata where available, and provenance links. It MUST preserve nested or hierarchical Statement references and ordering / containment relationships as graph relationships rather than flattening them into an ordered object tree. Unresolved references, incomplete structures, and ambiguous layer-level interpretations MUST remain explicitly represented; the parser MUST NOT discard unmatched or ambiguous input Statements to obtain a convenient object graph.
+
+The `BaseModelObjectModel` is a typed object projection of the RDF graph, not a replacement for the graph. Its serialization back to RDF/XML MUST be semantically round-trippable for all declared invariant fields. It provides the primitive object references and structural guarantees required by every layer parser, while each layer's upper grammar supplies the additional domain semantics.
+
+### 3.1.2 Resources {#3.1.2-resources}
+
+Everything is a Resource identified by an URI, assigned a Prime Number ID, keeping track of its Occurrences and thus enabling the calculation of their CPPE (Prime Number Contextual Embedding) by means of the product of its Prime Number ID by the Prime Number IDs of the other Resources in their aggregated Occurrences contexts.
+
+### 3.1.3 Occurrences {#3.1.3-occurrences}
+
+Participation of a Resource in an Statement occurrence playing a given role Kind in a given occurrence context (Statement) CSPO role. Occurrence role Kinds are of their corresponding CSPO Kinds counterparts (ContextKind, SubjectKind, PredicateKind, ObjectKind) respectively.
+
+### 3.1.4 Context, Subject, Predicate, Object Resources {#3.1.4-context,-subject,-predicate,-object-resources}
+
+Context, Subject, Predicate and Object are the positional roles of a Resource Occurrence instance in a Statement occurring context.
+
+The role of a Resource Occurrence in a Statement is typed by its Statement Occurrence position and its Occurrence role type (Kind). A Resource can occur in more than one role Kind or occurrence position type (CSPO) in different Statements with its corresponding occurrence position role Kind type. The type of the role (Kind) of the Resource Occurrence is determined by the type of the position it plays in a given Statement (ContextKind, SubjectKind, PredicateKind, ObjectKind).
+
+Context, Subject, Predicate and Object Resource classes are a “view” of those Resource Occurrences in those given occurrences positions typing Resources by its Statement occurrences position role (CSPO).
+
+#### 3.1.4.1 Context {#3.1.4.1-context}
+
+Resource (URI) whose Occurrences are the Statements in which this Resource URI occurs as a Statement Context.
+
+#### 3.1.4.2 Subject {#3.1.4.2-subject}
+
+Resource (URI) whose Occurrences are the Statements in which this Resource URI occurs as a Statement Subject.
+
+#### 3.1.4.3 Predicate {#3.1.4.3-predicate}
+
+Resource (URI) whose Occurrences are the Statements in which this Resource URI occurs as a Statement Predicate.
+
+#### 3.1.4.4 Object {#3.1.4.4-object}
+
+Resource (URI) whose Occurrences are the Statements in which this Resource URI occurs as a Statement Object.
+
+## 3.2 Statements {#3.2-statements}
+
+A Statement is a reified CSPO occurrence whose Context, Subject, Predicate, and Object positions each reference an Occurrence. An ordinary Resource-backed Occurrence identifies its player Resource, its positional role Kind, and its occurrence context. Since Statement extends Occurrence and Resource, a Statement may be referenced directly as an Occurrence in another Statement's Context position, without an intermediate Occurrence `player` reference.
+
+The model distinguishes Instance Definition Statements (observed data), Type Definition Statements (patterns over Kinds and Resources), and Hierarchical Statements (Statements whose Context position directly references a parent Statement and identifies a hierarchy ContextKind). These interpretations describe semantic roles and may overlap where a Statement is both a type definition and hierarchical.
+
+### 3.2.1 Instance Definition Statements Interpretation {#3.2.1-instance-definition-statements-interpretation}
+
+An **Instance Definition Statement** is an observed or asserted CSPO fact whose Occurrence players are instance Resources rather than Kind Resources. Its four Occurrences are retained as raw semantic evidence for subsequent Aggregation. The Resource referenced by each Occurrence remains distinct from the Occurrence itself; its `occurrences` collection records the Resource's participation in statements and roles.
+
+For example:
+
+```text
+AliceWorksForAcmeStatement:
+  ContextOccurrence(player=:HRContext, role=EmploymentContextKind)
+  SubjectOccurrence(player=:Alice, role=PersonSubjectKind)
+  PredicateOccurrence(player=:worksFor, role=EmploymentPredicateKind)
+  ObjectOccurrence(player=:Acme, role=EmployerObjectKind)
+```
+
+The players `:Alice`, `:worksFor`, and `:Acme` are instance Resources. The role Kinds classify their participation; they are not the players. Aggregation groups these occurrences with other evidence about the same Resources and recurring CSPO patterns.
+
+### 3.2.2 Hierarchical Statements Interpretation {#3.2.2-hierarchical-statements-interpretation}
+
+A **Hierarchical Statement** is a reified Statement whose Context position is played directly by its parent Statement object. Because `Statement` extends `Occurrence` and `Resource`, the parent Statement is already an Occurrence and can be referenced directly; it MUST NOT be wrapped in another Occurrence solely to point to it through a `player` field.
+
+The Context position and its hierarchy role are distinct:
+
+- `Statement.context` identifies the parent / upper Statement directly. This parent Statement object is the Occurrence playing the Context position; no additional Occurrence `player` indirection is used.
+- `Statement.contextRole` identifies the hierarchy relation type for this child-to-parent membership, inferred as a `ContextKind` from the occurring Statement's Subject, Predicate, and Object role Kinds. It is not a role assigned to or stored on the parent Statement itself.
+
+The standard upper relationship axes are Composition, Containment, Ordering, Type, and State. A more specific inferred ContextKind (for example, `LocationContextKind`) is aligned to one of these upper axes. A hierarchical Statement may itself be a Type Definition Statement when its CSPO Occurrence players include one or more Kind Resources.
+
+Several hierarchical Statements may reference the same parent Statement directly. Because each child Statement is itself an Occurrence, the parent Statement's `occurrences` collection records those child Statement occurrences, preserving the set of assertions made within that context. Hierarchical relationships are represented by explicit Statement-to-Statement links and ContextKinds, never by RDF/XML element order or message arrival order.
+
+### 3.2.3 Type Definition Statements Interpretation {#3.2.3-type-definition-statements-interpretation}
+
+A **Type Definition Statement** is a Statement with at least one CSPO Occurrence whose `player` Resource is a Kind. It defines a reusable pattern for a set of Statements: a Kind player in a position is a nonterminal that must resolve through another Kind definition; an ordinary Resource player is a terminal or fixed semantic value. The positions and their Occurrence role Kinds determine the pattern signature.
+
+A Type Definition Statement therefore defines a set of conforming Statements rather than asserting only one source fact. It may contain a mixture of Kind nonterminals and Resource terminals. A Statement with no Kind Resource as a CSPO Occurrence player is interpreted as an Instance Definition Statement; where a pattern contains both Kinds and terminals, it remains a Type Definition Statement.
+
+For example, a production pattern may constrain the Subject and Object through Kinds while fixing the Predicate as a terminal Resource:
+
+```text
+EmployeeWorksForEmployerProduction:
+  Context = EmployeeKindDeclarationStatement
+  ContextRole = KindDefinitionContextKind
+  SubjectOccurrence(player=PersonSubjectKind, role=SubjectKind)
+  PredicateOccurrence(player=:worksFor, role=PredicateKind)
+  ObjectOccurrence(player=EmployerObjectKind, role=ObjectKind)
+```
+
+Here `PersonSubjectKind` and `EmployerObjectKind` are nonterminals; `:worksFor` is a terminal. Recognition resolves the Kind references against their definitions and checks the concrete instance occurrences against the resulting pattern.
+
+### 3.2.4 Statements Reification {#3.2.4-statements-reification}
+
+A Statement is itself an Occurrence and Resource, so it can play a CSPO Occurrence role in another Statement. This is the basis for hierarchical Statements, Kind definition Statements, grammar productions, dimensional facts, and interaction definitions.
+
+A Resource-backed CSPO Occurrence retains its player Resource, positional role Kind, and occurrence Context. A Statement-valued hierarchical Context is the Occurrence directly and therefore has no additional `player` indirection. `ContextKind`, `SubjectKind`, `PredicateKind`, and `ObjectKind` are Resources and can be referenced as players in schema or grammar positions. The player Kind and the positional role Kind are distinct properties: one identifies the referenced semantic symbol; the other identifies the position played in the containing Statement.
+
+## 3.3 Resource and occurrence semantics {#3.3-resource-and-occurrence-semantics}
+
+An Occurrence represents participation in a Statement, including the occurrence context, CSPO position or role Kind, and provenance. A Resource-backed Occurrence identifies the participating Resource through `player`. When a Statement itself participates as an Occurrence in a hierarchical Context position, its Statement identity is the direct reference and a separate `player` indirection is not used.
+
+Occurrence identity is distinct from the identity of a Resource-backed player. Multiple occurrences may refer to the same Resource while representing different roles, contexts, or times; a Statement occurrence remains identifiable by its own Statement URI.
+
+## 3.4 Kinds {#3.4-kinds}
+
+Kinds aggregate occurrences that share structural attributes and, where applicable, corresponding attribute values.
+
+The four CSPO Kind families are:
+
+| Kind family | Player type | Attribute type | Value type |
+| :---- | :---- | :---- | :---- |
+| ContextKind (CK) | SubjectKind | PredicateKind | ObjectKind |
+| SubjectKind (SK) | Subject | Predicate | Object |
+| PredicateKind (PK) | Predicate | Subject | Object |
+| ObjectKind (OK) | Object | Predicate | Subject |
+
+A Kind is described extensionally by the Statements in which it occurs as the Kind role. Kinds are themselves Resources and can be reified and classified by meta-Kinds.
+
+Kinds are a typing mechanism that performs aggregation by means of a Kind’s PlayerType parameter type instances sharing the same AttributeType parameter type instances (type aggregation) and sharing the corresponding AttributeValue parameter type instances for those AttributeType instances (state aggregation).
+
+A Kind is defined by all of the Statements on which the Kind occurs as the Kind role of a corresponding CSPO Occurrence. So, Kinds can be viewed as a set of CSPO Statements where the Subjects are the corresponding Kind aggregated PlayerType instances, the Predicates are the corresponding aggregated Kind AttributeType instances and the Objects are the corresponding aggregated Kind AttributeValue instances.
+
+Occurrences sharing common Attributes (type) and common Attribute Values (state) are aggregated into the same Kinds. They are Resources, reifiable as Context, Subject, Predicate, Object Occurrence Resources. Kinds as Occurrences Resources have their corresponding Kind (Meta Kind) in turn.
+
+**Kinds hierarchies, basic inheritance:**
+
+Subject Kind: If a Subject attribute set is the superset of another Subject attribute set, it can be regarded as an “extension” of the first Subject type. Idem for Context, Predicate, Object Kinds.
+
+Leverage this with other inference mechanisms, FCA, for example, with SPO FCA Contexts, their corresponding objects and attributes and the lattice inferred formal concepts..
+
+**Kinds ordering:**
+
+A Subject “extended” (attributes subset) by another Subject attributes set can be regarded as being “before” the first Subject. This assumes the existence of a super type is necessary for the existence of a sub type.
+
+### 3.4.1 Kind type and state {#3.4.1-kind-type-and-state}
+
+The model distinguishes general structural type from a more specific state:
+
+- A **type Kind** describes shared attributes across occurrences, without fixing every attribute value.  
+- A **state Kind** specializes a type Kind by constraining one or more attribute values.
+
+For example, `Employee` may be a SubjectKind under `Person`; `GoogleEmployee` may specialize `Employee` by constraining the employer value to Google.
+
+Kind hierarchies MAY express generalization/specialization through attribute-set inclusion. The exact direction of a “before”, “super”, or “sub” relation MUST be defined consistently by the implementation and exposed explicitly; it MUST NOT be inferred from ambiguous naming alone.
+
+#### 3.4.1.1 Kinds type and state Statements model {#3.4.1.1-kinds-type-and-state-statements-model}
+
+Kind type Statements: Employee
+
+* For all Kind Resource Occurrences Attributes / Attributes Values (all states)  
+* SubjectKind (Employee) : (SubjectKindParentContext :Person, EmployeeSubjectOccurrence, AttributeTypeOccurrence, AttributeValueOccurrence)
+
+Kind state Statements: GoogleEmployee
+
+* SubjectKind (GoogleEmployee) : (SubjectKindParentContext :Employee, EmployeeSubjectOccurrence, Attribute :employer, Value :Google)  
+* Attributes, Values: Placeholders / Kinds.
+
+**Kinds API:**
+
+Kind super / sub Kind (type / state) traversal API.  
+Kind as Occurrence Resource: Meta Kind.  
+Resource multiple Occurrences different Kinds.  
+Functional / Helpers.
+
+## 3.5 Kinds as extensional functional definitions {#3.5-kinds-as-extensional-functional-definitions}
+
+A Kind can be interpreted as an extensional function over its player, attribute, and value sets. Its occurrences supply the mappings between players and attribute/value pairs.
+
+Conceptually:
+
+- CK: `ContextKind(SubjectKind, PredicateKind) -> ObjectKind`  
+- SK: `SubjectKind(Subject, Predicate) -> Object`  
+- PK: `PredicateKind(Predicate, Subject) -> Object`  
+- OK: `ObjectKind(Object, Predicate) -> Subject`
+
+This functional view supports lookup and resolution. It does not imply that all such functions are total or single-valued; cardinality and ambiguity are governed by the relevant grammar and constraints.
+
+## 3.6 Kinds Statements Reification {#3.6-kinds-statements-reification}
+
+Kinds are declared and defined through reified Statements. A **Kind Declaration Statement** identifies the Kind Resource being declared. The Context position of each hierarchical Kind definition Statement references that declaration Statement, making the declaration the parent / identity anchor for the set of assertions that define the Kind.
+
+### 3.6.1 Kind Declaration Statements {#3.6.1-kind-declaration-statements}
+
+The four positional Kind families are declared by Statements such as:
+
+```text
+ContextKindDeclarationStatement : (Context, :Statement, :kind, :Employment)
+SubjectKindDeclarationStatement : (Context, :Employee, :kind, :Person)
+PredicateKindDeclarationStatement : (Context, :WorksFor, :kind, :EmploymentRelation)
+ObjectKindDeclarationStatement : (Context, :Enterprise, :kind, :Employer)
+```
+
+The Object Occurrence identifies the declared Kind Resource. The declaration Statement has its own stable identity and is referenced directly in the Context position of the Kind's hierarchical definition Statements; as a Statement, it already is an Occurrence and needs no `player` wrapper.
+
+### 3.6.2 Kind Definition Statement Patterns {#3.6.2-kind-definition-statement-patterns}
+
+A **Kind Statement** is a hierarchical Kind definition Statement. Its Context position directly references the Kind Declaration Statement of the Kind being defined, and its `contextRole` identifies the Kind-definition relationship. Its Subject, Predicate, and Object Occurrences follow the positional family pattern:
+
+```text
+ContextKindStatement :
+  Context = ContextKindDeclarationStatement
+  ContextRole = KindDefinitionContextKind
+  (SubjectKindResourceOccurrence,
+   PredicateKindResourceOccurrence,
+   ObjectKindResourceOccurrence)
+
+SubjectKindStatement :
+  Context = SubjectKindDeclarationStatement
+  ContextRole = KindDefinitionContextKind
+  (SubjectResourceOccurrence,
+   PredicateResourceOccurrence,
+   ObjectResourceOccurrence)
+
+PredicateKindStatement :
+  Context = PredicateKindDeclarationStatement
+  ContextRole = KindDefinitionContextKind
+  (PredicateResourceOccurrence,
+   SubjectResourceOccurrence,
+   ObjectResourceOccurrence)
+
+ObjectKindStatement :
+  Context = ObjectKindDeclarationStatement
+  ContextRole = KindDefinitionContextKind
+  (ObjectResourceOccurrence,
+   PredicateResourceOccurrence,
+   SubjectResourceOccurrence)
+```
+
+The alternation preserves each Kind family's player, attribute, and value orientation: ContextKind uses SubjectKind / PredicateKind / ObjectKind; SubjectKind uses Subject / Predicate / Object; PredicateKind uses Predicate / Subject / Object; and ObjectKind uses Object / Predicate / Subject. The Context position is a direct parent Statement reference; each SPO position remains an Occurrence.
+
+At the schema / production level, a Kind Statement qualifies as a Type Definition Statement when at least one SPO Occurrence player is a Kind Resource; those Kind players act as nonterminals, while ordinary Resource players are terminals or fixed values. Concrete hierarchical assertions whose players are ordinary instance Resources are Instance Definition Statements associated with the Kind declaration and are evidence aggregated for that Kind; they are not reclassified as Type Definition Statements merely because they share the declaration parent.
+
+### 3.6.3 Meta-Kinds and Grammar Hierarchies {#3.6.3-meta-kinds-and-grammar-hierarchies}
+
+A Kind is a Resource and may itself be classified by a **Meta-Kind**. When an Occurrence player is a Kind Resource, the Occurrence role Kind remains the CSPO positional role (`ContextKind`, `SubjectKind`, `PredicateKind`, or `ObjectKind`); it MUST NOT be replaced automatically by the Meta-Kind of the player Resource. The player identifies the referenced Kind symbol, while separate Meta-Kind Statements classify that symbol as, for example, a SubjectKind, PredicateKind, grammar nonterminal, production category, or layer-specific Kind.
+
+Grammar hierarchies may therefore be represented as Kind and Meta-Kind hierarchies. Supertype/subtype relationships between Kinds and production-specialization relationships are represented by hierarchical Statements on the Type axis. Meta-Kinds classify the kinds of grammar symbols and production definitions; they do not erase the distinct identity of each Kind Resource or its positional Occurrence role.
+
+## 3.7 Kinds Aggregation {#3.7-kinds-aggregation}
+
+Kind aggregation operates over hierarchical Kind definition Statements whose Context position directly references the same Kind Declaration Statement. Because each child Statement is itself an Occurrence, the declaration Statement's `occurrences` collection records those child Statement occurrences; the associated Kind definition Statements provide the Kind's player, attribute, and attribute-value evidence. This set of shared-parent assertions is the extensional definition of the Kind.
+
+For each Kind family, aggregation groups compatible players by shared attribute Kinds (type aggregation) and groups compatible attribute occurrences by shared values (state aggregation). Candidate matches may be supported by FCA, CPPE, and ML, but a Kind or state is materialized only under the applicable SGE grammar and validation policy. The process preserves observed, inferred, and unresolved values separately.
+
+### 3.7.1 Context Kind {#3.7.1-context-kind}
+
+PlayerType: SubjectKind  
+AttributeType: PredicateKind  
+ValueType: ObjectKind
+
+The Statement Context position ContextKind role Kind type aggregates the S, P, O occurrences role Kinds Player, Attribute and Values instead of the occurrences Resources. The aggregation process is the same as that of other Kind types: find / group by shared attributes: Predicate Kind (type aggregation), find / group by shared attribute values: Object Kind (state aggregation).
+
+For example, for an Statement whose SPO Occurrences role Kinds are: (Employee, WorkingRelationship, Employee), a “dimensional” ContextKind “Employment” can be aggregated.
+
+### 3.7.2 Subject Kind {#3.7.2-subject-kind}
+
+PlayerType: Subject  
+AttributeType: Predicate  
+ValueType: Object
+
+Aggregates a set of Statements Occurrences whose Subjects share common Predicates and those Predicates share common Objects.
+
+For example, for an Statement whose SPO Occurrences Resources are: (:Peter, :worksFor, :someEnterprise), a SubjectKind “Employee” (type) / “SomeEnterpriseEmployee” (state) can be aggregated.
+
+### 3.7.3 Predicate Kind {#3.7.3-predicate-kind}
+
+PlayerType: Predicate  
+AttributeType: Subject  
+ValueType: Object
+
+Aggregates a set of Statements Occurrences whose Predicates share common Subjects and those Subjects share common Objects.
+
+For example, for an Statement whose SPO Occurrences Resources are: (:Peter, :worksFor, :someEnterprise), a PredicateKind “WorkingRelationship” (type) / “WorkingRelationshipAtSomeEnterprise” (state) can be aggregated.
+
+### 3.7.4 Object Kind {#3.7.4-object-kind}
+
+PlayerType: Object  
+AttributeType: Predicate  
+ValueType: Subject
+
+Aggregates a set of Statements Occurrences whose Objects share common Predicates and those Predicates share common Subjects.
+
+### 3.8 Kinds as Grammatical and Functional Entities {#3.8-kinds-as-grammatical-and-functional-entities}
+
+A Kind has two complementary interpretations:
+
+- **Grammatical:** it is a nonterminal whose Kind definition Statements describe the structures that may be recognized or generated.
+- **Functional:** it resolves a recognized structure to a semantic category, role, relation, context, or value through its players, attributes, attribute values, constraints, and hierarchy.
+
+A grammar production is represented as a hierarchical Type Definition Statement. Its Context position points to the declaration Statement for the production's left-hand Kind. Its remaining Occurrences describe the right-hand pattern. Kind Resources in those positions are nonterminals; ordinary Resources are terminals.
+
+For example, a `Person` production may be defined through a `SubjectKindStatement` whose Subject, Predicate, and Object positions reference a Person-related SubjectKind, Name PredicateKind, and Text ValueKind. A concrete person description is then an Instance Definition Statement whose Occurrence players are Resources such as `:Alice` and `:AliceName`. The parser recognizes that instance by resolving its Occurrences against the hierarchical Kind production and retains the production and declaration Statement as provenance.
+
+This makes grammar definitions, grammar instances, and the data they describe addressable in the same CSPO model without conflating a Kind Resource, a Resource instance, and an Occurrence of either one.
+
+# 4\. Hierarchical Statements and contextual axes {#4.-hierarchical-statements-and-contextual-axes}
+
+Hierarchical Statements provide the common structural representation for grammar productions, parsed structures, Kind definitions, dimensional facts, and interaction models. A hierarchy is a graph of reified Statements connected by direct Context-position references to parent Statements and typed by ContextKinds; it is not assumed to be a single tree.
+
+## 4.1 Purpose {#4.1-purpose}
+
+Hierarchical Statements express relationships among Statements while preserving their identity and provenance. The same mechanism supports containment, n-ary composition, ordering, type generalization, state classification, dimensional organization, and behavior structure. These relationship types are represented as inferred or declared ContextKinds aligned to a small set of upper hierarchy axes.
+
+## 4.2 Hierarchical structure {#4.2-hierarchical-structure}
+
+A Statement extends Occurrence and Resource. It can therefore occupy another Statement's Context position directly. In a hierarchical Statement, `context` references the parent / upper Statement object itself; no intermediate Context position whose `player` points to that parent is required. `contextRole` is the inferred or declared `ContextKind` identifying the hierarchy relationship.
+
+The required contract is:
+
+| Hierarchical Statement field | Meaning |
+| :---- | :---- |
+| `context` | Direct reference to the parent / alignment Statement. Since Statement extends Occurrence, the parent object itself plays the Context position. |
+| `contextRole` | The inferred or declared `ContextKind` identifying the hierarchy relationship type / axis. |
+| `occurrences` on the parent | The collection of child Statement occurrences that directly reference the parent in their Context position. |
+
+The parent Statement and relationship ContextKind are independent semantics. A ContextKind is not the parent, and the parent Statement's own Subject, Predicate, or Object does not substitute for the ContextKind. The ContextKind is attached to the child's Context-position membership; it does not change the parent's own Occurrence role and MUST NOT be reconstructed from the parent content.
+
+A Statement's canonical CSPO structure has one Context position. Where one semantic Statement participates in more than one hierarchy, each additional membership is represented by an explicit hierarchical membership Statement. This permits many parents and many children without changing the identity of the underlying assertion or treating the graph as a tree by assumption.
+
+## 4.3 ContextKind inference from SPO occurrence roles {#4.3-contextkind-inference-from-spo-occurrence-roles}
+
+The SGE infers a candidate hierarchical ContextKind from the occurring Statement's Subject, Predicate, and Object Occurrence role Kinds. The inference input is the ordered positional-role signature, not the player Resource labels alone. The candidate ContextKind describes the recurring relation expressed by that combination of typed roles.
+
+For example, a Statement with `CitySubjectKind`, `PlacementPredicateKind`, and `CountryObjectKind` supports the candidate `LocationContextKind`. The inferred Kind is aligned under the upper `ContainmentContextKind` axis when the evidence indicates that the location assertion participates in a geographic containment hierarchy. The inference record MUST retain its contributing SPO role Kinds, supporting Statements, confidence/evidence, grammar version, and alternatives.
+
+ContextKind inference is evidence-driven. Similar role patterns may have different meanings in different parent contexts; the SGE MUST preserve ambiguity until context, Kind hierarchy, and validation constraints establish an acceptable interpretation. It MUST NOT infer a causal relationship from role co-occurrence alone.
+
+## 4.4 Upper hierarchy axes {#4.4-upper-hierarchy-axes}
+
+Specific inferred ContextKinds MUST be aligned to an upper set of hierarchy relationship types. The initial upper axes are:
+
+| Upper axis | Relationship represented | Typical use |
+| :---- | :---- | :---- |
+| **Composition** | An n-ary whole made from participants or parts that have distinct semantic roles. | Production constituents, role-bearing relationships, behavior structures. |
+| **Containment** | A Statement or structure scopes, contains, aggregates, or owns another Statement. | Resource descriptions, nested facts, dimensions, aggregate membership. |
+| **Ordering** | Explicit sequence, precedence, or previous/current/next relationship. | Ordered facts, event sequences, state flows, production order. |
+| **Type** | Generalization, specialization, supertype, subtype, or production refinement. | Kind hierarchies and grammar specialization. |
+| **State** | State classification, refinement, and state-to-state progression. | State hierarchies, lifecycle descriptions, behavior state models. |
+
+An inferred ContextKind such as `LocationContextKind`, `EmploymentContextKind`, `ProductionMemberContextKind`, or `PreviousStateContextKind` is aligned to the appropriate upper axis. Alignment may be refined as evidence accumulates, but the chosen axis and the evidence for it MUST be explicit. Composition and Containment are related but not interchangeable: Composition identifies role-bearing parts of a whole; Containment identifies the contextual inclusion or scope relationship.
+
+### 4.4.1 Containment {#4.4.1-containment}
+
+Containment expresses that a parent Statement scopes or contains child Statements. It establishes structural membership and recursive context, but does not imply ordering or causality. Containment is suitable for descriptions, aggregate membership, nested facts, dimensions, and context scoping.
+
+### 4.4.2 Ordering {#4.4.2-ordering}
+
+Ordering expresses explicit sequence, precedence, or relative position. It MUST be represented by an Ordering ContextKind and sufficient position or predecessor/successor evidence. RDF/XML sibling order, broker arrival time, and the order in which a collection happens to be returned are not semantic ordering.
+
+### 4.4.3 Composition and n-ary relationship roles {#4.4.3-composition-and-n-ary-relationship-roles}
+
+Composition represents a whole made from multiple participants or parts, each playing a distinct role. Since a CSPO Statement has four positions, an n-ary relationship is represented by a parent composition Statement and one or more hierarchical role Statements. Each role Statement identifies the shared composition parent and a role-specific ContextKind; the participant and role semantics are represented by its remaining Occurrences.
+
+This structure supports relations with more than one participant, role, or value without flattening the relationship into unrelated binary facts. Composition MUST preserve the identity of the whole, each participant, each role, and the evidence connecting them.
+
+### 4.4.4 Type hierarchy {#4.4.4-type-hierarchy}
+
+Type hierarchy Statements express generalization and specialization among Kinds. They are hierarchical Type Definition Statements when their patterns contain Kind Resources as players. Attribute-set inclusion and shared Kind definition evidence may suggest a supertype/subtype relationship, but the direction MUST be materialized explicitly and versioned. A Kind's name alone is not evidence of inheritance.
+
+### 4.4.5 State hierarchy {#4.4.5-state-hierarchy}
+
+State hierarchy Statements classify and refine states, and may also connect states through an explicit Ordering axis. State classification and state transition are distinct: a refinement such as `PermanentEmployee` under `EmployeeState` is not by itself a temporal transition. A transition requires an explicit behavior/event Statement and supporting execution or temporal provenance.
+
+## 4.5 Aggregation of Statements sharing a parent Statement {#4.5-aggregation-of-statements-sharing-a-parent-statement}
+
+Hierarchical Statements at the same level of a given relationship may assert different facts against the same parent Context Statement. Each child Statement directly references that parent in its Context position. Because every child Statement is itself an Occurrence, the parent Statement's `occurrences` collection contains those child Statement occurrences; no separate Context position wrapper or `player` reference is needed.
+
+The parent Statement therefore acts as the identity anchor for the set of child assertions. Enumerating its relevant child Statement occurrences yields the Statements belonging to that hierarchy level. The `contextRole` of each child identifies the relationship axis / type; shared parent identity alone does not imply that all children have the same relation type. Consumers MUST filter or group by both parent Statement and ContextKind.
+
+The same aggregation rule applies to Kind Declaration Statements: hierarchical Kind definition Statements whose Context position directly references the same Kind Declaration Statement are collected through that declaration Statement's `occurrences` field. Those assertions collectively define the Kind's players, attributes, and attribute values.
+
+## 4.6 Root and upper hierarchy alignment Statements {#4.6-root-and-upper-hierarchy-alignment-statements}
+
+A hierarchy SHOULD identify a root or upper alignment Statement that provides its top-level context. Root Statements may identify the domain, document, process, or other scope within which child Statements are interpreted. They need not assert a domain fact themselves; they may serve as stable contextual anchors.
+
+A Context Statement can be treated as the identity of the context against which its child hierarchical Statements assert facts. Higher-level ContextKinds align domain-specific relationships to the upper Composition, Containment, Ordering, Type, and State axes. A hierarchy may have multiple upper contexts or roots where the evidence supports multiple memberships; each membership MUST be explicit and traceable.
+
+## 4.7 Previous, Current, and Next (PCN) traversal {#4.7-previous-current-next-pcn-traversal}
+
+The model MUST provide a Previous, Current, Next (PCN) traversal facility over explicitly defined hierarchical Ordering relationships. Given a current Statement, a hierarchy/context identifier, and an Ordering ContextKind, the facility returns the nearest supported previous and next Statements plus the current Statement. It MUST preserve branch information where the ordering is not linear.
+
+A PCN result MUST be based on explicit predecessor/successor links or validated position attributes within the same ordered Context. It MUST NOT infer a transition from ingestion order. State transitions may use the same facility when a State hierarchy is linked to explicit Ordering / event Statements; the resulting traversal remains distinct from causal proof.
+
+Conceptual operations are:
+
+```text
+previous(currentStatement, contextStatement, orderingContextKind)
+current(currentStatement)
+next(currentStatement, contextStatement, orderingContextKind)
+```
+
+Each result carries the hierarchy Context Statement, ContextKind, position / edge evidence, and provenance so a caller can distinguish an absent neighbor from an unresolved or ambiguous neighbor.
+
+## 4.8 Evidence-bounded hierarchy induction {#4.8-evidence-bounded-hierarchy-induction}
+
+The level of nesting and the number of parent/child memberships depend on available evidence. The inference process SHOULD add only the hierarchy depth and relationship edges supported by observed Statements, recurring role signatures, explicit source links, and validated productions. It MUST retain partial structures and uncertain links rather than completing a tree by assumption.
+
+A hierarchy may be a tree, DAG, or more general graph. The model MUST preserve cycles as detected anomalies or explicitly permitted recursive relationships; it MUST NOT silently flatten them or assume a finite tree. Structural similarity, shared ContextKinds, or prime-product similarity can propose edges but cannot independently establish identity or causality.
+
+## 4.9 Hierarchical schemas and instances {#4.9-hierarchical-schemas-and-instances}
+
+A hierarchy has a schema form (a Type Definition Statement / production pattern) and an instance form (concrete hierarchical Statement occurrences). A schema names Kind nonterminals and permitted relationship ContextKinds; an instance binds those positions to Resource and Statement players and retains the evidence for each edge.
+
+For example, a geographic containment hierarchy can be represented as:
+
+```text
+GeographyRootStatement:
+  ContextOccurrence(player=:Geography, role=ContainmentContextKind)
+  SubjectOccurrence(player=:SouthAmerica, role=ContinentSubjectKind)
+  PredicateOccurrence(player=:hasRegion, role=ContainmentPredicateKind)
+  ObjectOccurrence(player=:SouthAmericaRegion, role=RegionObjectKind)
+
+SouthAmericaStatement:
+  Context = GeographyRootStatement
+  ContextRole = ContainmentContextKind
+  SubjectOccurrence(player=:argentina, role=CountrySubjectKind)
+  PredicateOccurrence(player=:locatedIn, role=PlacementPredicateKind)
+  ObjectOccurrence(player=:southAmerica, role=ContinentObjectKind)
+
+ArgentinaStatement:
+  Context = SouthAmericaStatement
+  ContextRole = LocationContextKind
+  SubjectOccurrence(player=:buenosAires, role=CitySubjectKind)
+  PredicateOccurrence(player=:locatedIn, role=PlacementPredicateKind)
+  ObjectOccurrence(player=:argentina, role=CountryObjectKind)
+```
+
+The `ArgentinaStatement` SPO role signature supports `LocationContextKind`; that specific ContextKind is aligned to the Containment upper axis. Its Context position directly references `SouthAmericaStatement`, which is the parent Statement and the Occurrence playing that position. `SouthAmericaStatement` in turn directly references `GeographyRootStatement`. This preserves the distinction between the relationship type and the Statement that supplies the parent context.
+
+An ordered lifecycle uses the same mechanism with an Ordering ContextKind. Several state Statements share the lifecycle parent; their explicit order evidence supports PCN traversal. An n-ary composition uses a composition parent plus role Statements for each participant. Thus containment, ordering, state progression, and n-ary composition all use one reified hierarchical representation while retaining different ContextKinds and validation rules.
+
+# 5\. Application Intelligence Augmentation pipeline {#5.-application-intelligence-augmentation-pipeline}
+
+A sequential message driven execution model, the Augmentation Pipeline performs, by means of message exchange streams processing, the Semantic Streams Augmentation of raw RDF CSPO URIs Quads input Statements (from configurable Datasources, by means of appropriate system Statements) into executable Augmentation “views”, models of knowledge gathered by means of (1) Aggregation, (2) Alignment and (3) Activation of Statements (messages) Augmentation layers pipeline phases encoded as corresponding layers domain models Statement types structures.
+
+Augmentation “orchestration” Agent has the responsibility of managing an unified underlying base model of which Aggregation, Alignment and Augmentation Agents have domain “views” of the underlying unified base model in respect to their own domain's responsibilities. Each Augmentation layer Agent is responsible for translating to each Augmentation layer “view” (domain model) Messages to Agents for processing (merge) and from Agents models to Augmentation Base Model for consumption and synchronization of the underlying base model.
+
+Augmentation and Augmentation layers Agents hold “state” (graphs) of previously acquired knowledge given its past message exchange inputs in their corresponding level domain of abstraction. Each layer is considered to be a “lower level” representation of an upper / following layer level of domain knowledge, from raw Statements to executable models. The previous state is used for Aggregation, Alignment and Activation of current input knowledge.
+
+This “blackboard” approach is intended to be implemented in a reactive functional streams pipeline manner where each agent consumes and produces knowledge asynchronously and in parallel.
+
+Leverage Resource Content Types, JAF: JavaBeans Activation Framework, for implementing the DCI / DDD Design Pattern in the Activation layer. Resources Content Types and their corresponding verbs / operations determined by Activation contextual interaction roles.
+
+## 5.1 Three layers {#5.1-three-layers}
+
+The augmentation pipeline consists of three sequential but asynchronously coordinated layers:
+
+| Layer | Domain view | Primary responsibility | Typical inference |
+| :---- | :---- | :---- | :---- |
+| Aggregation | Class, Instance, Attribute, Value; Resource/Occurrence/Kind | Infer intra-source types, roles, and structural patterns. | Kind and schema discovery. |
+| Alignment | Dimension, Fact, Axis, AxisValue | Match and align entities, schemas, relations, dimensions, and state networks across sources. | Equivalence, compatibility, completion, and translation. |
+| Activation | Interaction, Context, Role, Actor | Materialize executable contexts, role behaviors, interactions, and state transitions. | Use-case and behavior recognition/execution. |
+
+Each layer is a domain-model view over the same unified underlying Base Model. The layers MUST NOT create disconnected competing sources of semantic truth.
+
+### 5.1.1 Unified Underlying Base Model {#5.1.1-unified-underlying-base-model}
+
+The Augmentation Orchestration Agent manages the unified underlying Base Model graph and exposes it as a publish / subscribe endpoint. The graph is stored and exchanged as RDF, with RDF/XML as the standard serialized representation of snapshots, event payloads, and deltas. The orchestrator sends Base Model RDF/XML messages to Aggregation, Alignment, and Activation and receives RDF/XML messages back from each of those layers. The exchange is bidirectional: the orchestrator fans out source and previously accepted derived Statements; each layer returns its accepted results after unfolding them into Base Model Statements.
+
+The Base Model is a **primitive entity object model**, not a fourth augmentation-layer upper grammar and not a collection of grammar root Kinds. Its primitive semantic substrate consists of Resource, Occurrence, Statement, and Kind entities, together with the Context, Subject, Predicate, and Object positional projections and the ContextKind, SubjectKind, PredicateKind, and ObjectKind role families. These concepts define how graph identity, participation, reified assertions, and CSPO positions are represented. They are parsed by the Base Model primitive parser into `BaseModelObjectModel`.
+
+The Aggregation, Alignment, and Activation grammars build upon these primitives. Their domain Kinds are represented as Resource / Kind entities in the Base Model; their domain-view definition Statements are themselves reified Base Model Statements; and their runtime objects preserve links to the underlying Base Model Resources, Occurrences, and Statements. The Base Model supplies the common identity and structural model, while each layer upper grammar supplies its own semantic categories, productions, constraints, and resolution rules.
+
+Each layer owns a persistent domain-view graph and a declarative upper ontology / grammar for that view. Its domain graph is also represented as RDF and serialized as RDF/XML, using the layer's vocabulary and reified view-Statement resources where a view assertion must be identified, referenced, or traced. Aggregation uses Class, Instance, Attribute, and Value structures; Alignment uses Dimension, Fact, Axis, and Value structures (with `AxisValue` permitted as an explicitly mapped API label); Activation uses Interaction, Context, Role, and Actor structures. These are different semantic views over the same underlying Resources and evidence, not separate authoritative identity stores.
+
+Every layer MUST be supplied with versioned, grammar-defined transformations in both directions: Base Model to layer domain view (Fold) and layer domain view to Base Model (Unfold). Fold parses the canonical Base Model RDF/XML graph through the layer's import productions and materializes its typed domain-view Statements and object model. Unfold applies the corresponding projection productions to accepted merged structures and emits a Base Model RDF/XML delta. The Orchestrator validates and applies that delta to the unified Base Model, then publishes the accepted event to dependent subscribers.
+
+The layer's upper grammar defines admissible structures, semantic mappings, and transformation rules. The SGE performs graph parsing, Kind resolution, recognition, semantic derivation, and projection. **Grammar productions are the transformation mechanism** for both Base-Model-to-layer Fold and layer-to-Base-Model Unfold; external stylesheet mappings are not part of this architecture. A transformation that has no faithful inverse MUST expose unmapped or lossy structures explicitly rather than silently dropping or inventing facts. Grammar, mapping, and transformation versions MUST be recorded with each result.
+
+Message and graph IO, repository reads and writes, broker publication, and state synchronization MUST be managed behind explicit functional State / IO boundaries. Semantic transformations SHOULD be pure and deterministic for a fixed graph, grammar version, mapping, and parameters. The State / IO boundary records the sequence and outcome of external effects so that processing can be replayed and audited.
+
+**Base Model primitive entity signatures:**
+
+```
+Resource : (Resource, Statement, Occurrence, Kind)
+Statement : (Occurrence, Occurrence, Occurrence, Occurrence)
+Occurrence : (Occurrence, Statement, Resource, Kind)
+Kind : (Kind, Resource, Statement, Occurrence)
+Context : (Context, Statement, Occurrence, Resource)
+Subject : (Subject, Statement, Occurrence, Resource)
+Predicate : (Predicate, Statement, Occurrence, Resource)
+Object : (Object, Statement, Occurrence, Resource)
+ContextKind : (ContextKind, SubjectKind, PredicateKind, ObjectKind)
+SubjectKind : (SubjectKind, Subject, Predicate, Object)
+PredicateKind : (PredicateKind, Predicate, Subject, Object)
+ObjectKind : (ObjectKind, Object, Predicate, Subject)
+```
+
+These signatures define the primitive Base Model entities and their structural relationships. They do not constitute a `RootKindSet_Base`; the Base Model has no layer-style upper grammar. The Base Model primitive parser uses them as the fixed structural profile for decoding and validating RDF/XML Statements. The Kind Resources named in layer domain-view definitions are stored in this primitive model; their status as grammar root Kinds is scoped to their owning layer upper grammar.
+
+### 5.1.2 Streaming Agents Augmentation Pipeline {#5.1.2-streaming-agents-augmentation-pipeline}
+
+The core of the framework is the Augmentation pipeline. It orchestrates Aggregation, Alignment, and Activation of input Resources in a streaming fashion through RDF/XML messages. The orchestrator is the exchange boundary and shared Base Model authority: it publishes Base Model snapshots or deltas to the relevant layer input streams and consumes the Base Model deltas returned by each layer after that layer has unfolded its accepted domain-view result.
+
+Each pipeline Agent Service holds state derived from its previous interactions. A layer's state is an RDF graph of known domain-view Statements at that layer's level of abstraction, together with references to the Base Model version, source Statements, grammar version, mapping version, and transformation version from which the view was produced. The layer MUST be able to rebuild or reconcile its view from a Base Model snapshot plus subsequent deltas.
+
+## 5.2 Layers Apply, Fold, Merge, and Unfold {#5.2-layers-apply,-fold,-merge,-and-unfold}
+
+Each augmentation agent implements the same functional processing pattern. The Orchestrator/layer boundary carries Base Model RDF/XML snapshots or deltas; a layer's internal domain view is also an RDF graph, serialized as RDF/XML, but interpreted through that layer's upper grammar.
+
+- **Apply:** accept relevant Base Model events, validate routing and version scope, retrieve the current domain-view state, and coordinate processing.
+- **Fold:** parse Base Model reified CSPO Statements through the layer's versioned import productions. The SGE resolves the source Kinds and hierarchical ContextKinds, builds the layer domain-view Statements, and materializes the typed `ObjectModel_L`.
+- **Merge:** apply the layer's upper grammar and component-specific inference to the folded model. The SGE recognizes, unifies, derives, validates, and materializes only bounded, policy-accepted structures.
+- **Unfold:** use versioned projection productions to translate the accepted merged domain view back into reified Base Model Statements. Serialize the resulting graph as a Base Model RDF/XML delta and submit it for Orchestrator validation.
+
+Fold and Unfold MUST preserve Resource, Occurrence, Statement, Context, and Kind identities wherever the transformation is identity-preserving. They MUST retain source references, assertion status, derivation provenance, and grammar/mapping versions. A generated domain-view construct without a direct Base Model counterpart MUST be represented as an explicitly derived Base Model Statement with a stable identity and provenance. It MUST NOT be silently substituted for an observed source Statement.
+
+The general sequence is:
+
+1. The Orchestrator validates incoming Base Model RDF/XML and parses the reified CSPO graph with the Base Model primitive parser into `BaseModelObjectModel`.
+2. The layer validates the message and resolves its Base Model, schema, ontology, import/projection grammar, root-Kind registry, and grammar versions.
+3. The SGE parses the Base Model graph against the layer's import productions and builds the layer's typed `ObjectModel_L`. Hierarchical child Statement occurrences and their ContextKinds are retained.
+4. The SGE performs descriptive induction/refinement and recognition against the layer's active upper grammar. Recognition uses a stable grammar version for the duration of the operation.
+5. The Merge stream consumes the typed model as an immutable functional value and returns an updated model with candidate or accepted derived Statements and their evidence.
+6. Derived or materially revised domain-view Statements are parsed through the same layer grammar and incorporated only after applicable constraints and validation succeed.
+7. The SGE applies the layer's projection productions to accepted results and serializes the resulting Base Model graph as an RDF/XML delta.
+8. The Orchestrator parses and validates the returned delta, records the derivation, applies it to the unified graph, and redistributes the accepted changes.
+
+| Phase | Representation and transformation | Semantic responsibility |
+| :---- | :---- | :---- |
+| **Fold** | Base Model RDF/XML → SGE import productions → typed `ObjectModel_L` | Resolve source Kinds and ContextKinds; parse the layer domain view. |
+| **Merge** | `ObjectModel_L` → `MergedModel_L` plus parsed derived Statements | Apply upper grammar, component inference, bounded derivation, and validation. |
+| **Unfold** | `MergedModel_L` → SGE projection productions → Base Model RDF/XML delta | Preserve identity/provenance and publish accepted results for Orchestrator validation. |
+
+Grammar transformations are the only specified mechanism for projecting between the Base Model and layer views. The SGE and upper grammar determine what the folded structures mean and which merged results are accepted. The Orchestrator maintains the unified underlying model and prevents a layer output from being mistaken for an already accepted Base Model update.
+
+## 5.3 Resources Activation {#5.3-resources-activation}
+
+Resource Activation is performed in the Activation Augmentation Pipeline layer merge phase. Consumed (Augmentation listened) Augmentation Underlying Base Model Statements are “folded” into Activation domain view model (Interaction, Context, Role, Actor) Statements, for example, and “merged” by means of Interactions, Contexts, Roles and Actors aggregation.
+
+Leverage Resource Content Types, JAF: JavaBeans Activation Framework, for implementing the DCI / DDD Design Pattern in the Activation layer. Resources Content Types and their corresponding verbs / operations determined by Activation contextual interaction roles.
+
+### 5.3.1 Functional State IO {#5.3.1-functional-state-io}
+
+Base Model representation and Augmentation layers “views” of this model are to be aligned by Upper Ontologies which enables for seamless translation to / from base model and these views.
+
+Augmentation layers Agents handle base model / layers “views” upper ontologies representations to / from transforms
+
+Augmentation layers: re-augment underlying model layers persisted knowledge according to its "view" model. Augmentation layers re-consumption (from same / other Augmentation Layers Base Model sync): Meta Kinds?
+
+State / IO world “state” preserved, history of previous stateful operations.
+
+**Implement Stateful Operations via State / IO Monad approach:**
+
+State modification: Messaging, Datasources, Dynamic API Endpoints and Augmentation Graphs Models synchronization read / writes  are to be handled in a pure functional fashion by means of a State / IO Monad approach.
+
+Augmentation Base Model Graph read / writes, Aggregation, Alignment and Activation Graphs read / writes and Base Model from / to transforms and Message exchanges are to be handled in a pure functional stream State / IO Monad approach.
+
+State / IO world “state” preserved, history of previous stateful operations. Augmentation and Augmentation layers graphs.
+
+**Functional object-model and Merge-stream contract:**
+
+The parser-produced Base Model and layer-specific object models MUST be immutable semantic values passed explicitly between functional processing stages. A layer's Merge computation MUST receive the parsed model together with its explicit layer state and environment, and MUST return a new model / delta with accumulated derivation evidence. A conceptual contract is:
+
+```
+MergeStep_L:
+  MergeEnvironment_L
+  -> State<LayerState_L,
+       Writer<DerivationEvidence_L,
+         Result<MergedModel_L, MergeError_L>>>
+
+MergeStream_L:
+  Stream<ParsedModel_L>
+  -> Stream<MergeStepResult_L>
+```
+
+The `MergedModel_L` MUST contain the accepted updated domain-view object model and the corresponding derived / revised Statement references. Candidate and rejected structures MAY remain available as separately classified results, but MUST NOT be confused with accepted model state. The accepted model is serialized to its layer RDF/XML view only at the explicit Unfold boundary; the SGE projection productions then translate the accepted layer view into Base Model Statements. The parser and Merge core MUST NOT perform broker publication or repository mutation as hidden effects. Those operations remain explicit IO actions managed by the State / IO runtime, with checkpoint, replay, idempotency, and provenance metadata.
+
+### 5.3.1.1 Homoiconic Approach {#5.3.1.1-homoiconic-approach}
+
+The framework should represent the following artifacts recursively  
+through the same semantic model:
+
+\-   Kind definitions.  
+\-   Grammar definitions.  
+\-   Production definitions.  
+\-   Production occurrences.  
+\-   Grammar versions.  
+\-   Parser recognition results.  
+\-   Unification results.  
+\-   Semantic derivations.  
+\-   Ontology correspondences.  
+\-   Behavioral definitions and invocations.  
+\-   State transitions.  
+\-   Provenance records.
+
+This enables the framework to describe its own semantic processing  
+structures using its own semantic representation.
+
+Primitive bootstrap operations are nevertheless required to access and  
+interpret the model before the full grammar engine is available.
+
+## 5.4 Layer-specific upper grammars {#5.4-layer-specific-upper-grammars}
+
+The Base Model is the shared primitive entity representation on which the three augmentation-layer upper grammars build. It provides the Resource, Occurrence, Statement, and Kind primitives, the CSPO positional model, and the structural profile used to parse reified RDF/XML Statements. It is not treated as a fourth layer upper grammar and has no Base Model `RootKindSet`.
+
+Each augmentation layer MUST have its own upper grammar describing its domain-view schema, permitted structures, constraints, and derivation semantics. The Aggregation, Alignment, and Activation upper grammars are built upon the Base Model primitives: their root Kinds are declared by the distinct components of their own domain-view definition Statements, and their definitions and runtime view Statements are represented through Base Model Resources, Occurrences, and reified Statements.
+
+The layer's domain-view definition Statements are the schema-level foundation of that layer's grammar. The distinct components named by those definition Statements are the root Kinds of the corresponding layer upper grammar. These root Kinds are layer-scoped semantic categories represented as Base Model Kind / Resource entities. The upper grammar is therefore not bootstrapped from arbitrary observed instance data alone: its root semantic categories are established by the explicit domain-view definitions, while productions and refinements MAY additionally be induced from observed and derived data.
+
+The layer's folded domain-view schema Statements constitute the source of that grammar:
+
+The layer upper grammar is the versioned set of hierarchical Type Definition Statements declared for that domain view. The SGE parses those declarations, resolves their Kind Resources, and binds the resulting productions to the layer's root Kinds. The grammar version and the declaration Statements used to construct it are retained with each parse and derivation.
+
+The upper grammar governs recognizable structures, its layer-scoped root Kinds and their specializations, productions, containment and ordering, constraints, attributes, dimensional requirements, semantic resolution, and merge policies. It MUST use the Base Model primitive object model for identity, Statement / Occurrence references, and provenance, but MUST NOT redefine the primitive entities or treat them as its root Kind set. Root Kinds are semantic grammar symbols, not necessarily exclusive object classes, and a layer grammar MAY have multiple root Kinds rather than one synthetic start symbol.
+
+### 5.4.1 Aggregation upper grammar {#5.4.1-aggregation-upper-grammar}
+
+The Aggregation upper grammar describes:
+
+- Composition.  
+- Containment.  
+- Aggregate membership.  
+- Structural grouping.  
+- Recursive semantic structures.  
+- Cardinality.  
+- Ordering where relevant.
+
+Example:
+
+```
+Organization
+    -> OrganizationIdentity
+       Department+
+
+Department
+    -> DepartmentIdentity
+       Employee*
+```
+
+Describes Resource, Occurrence, Class/Instance, Attribute/Value, and Kind patterns. It supports structural classification, shared-property detection, and candidate Kind/production induction from raw Statements.
+
+Aggregation Grammar Hierarchical Schema Statement:
+
+```
+Class : (Class, Instance, Attribute, Value)
+```
+
+The distinct components `Class`, `Instance`, `Attribute`, and `Value` are the Aggregation upper grammar's root Kinds. Each line identifies one production and its one canonical reified CSPO Statement type. The same type is used for induction, recognition, and generation; an alternative tuple is a different production, not another variant of the same production.
+
+### 5.4.2 Alignment upper grammar {#5.4.2-alignment-upper-grammar}
+
+Describes Dimensions, Facts, Axes, AxisValues, correspondences, compatibility, and transformations. It supports cross-source matching, dimensional projection, ordering, state networks, and semantic translation.
+
+The Alignment upper grammar describes:
+
+- Kind correspondence.  
+- Structural equivalence.  
+- Specialization and generalization.  
+- Attribute correspondence.  
+- Dimensional facts.  
+- Contextual compatibility.  
+- Translation.  
+- Confidence and evidence.  
+- Unresolved mappings.
+
+Alignment Grammar Hierarchical Schema Statement:
+
+```
+Dimension : (Dimension, Fact, Axis, Value)
+```
+
+The distinct components `Dimension`, `Fact`, `Axis`, and `Value` are the Alignment upper grammar's root Kinds. Each production is one canonical reified CSPO Statement type, used consistently for induction, recognition, and generation. `Value` is the grammar-defined root Kind in these Statements; `AxisValue` is a domain-view label or API alias only where an explicit mapping preserves the same `Value` role.
+
+A dimensional `Fact` is represented as a hierarchical Statement. Its Context position directly references the parent Dimension or upper alignment Statement; its `contextRole` identifies the inferred axis or ordering ContextKind. The ContextKind, rather than the fact's serialization order or a column position, determines how the Fact participates in the dimensional model. A Dimension may contain multiple Facts and Axes, and a Fact may be linked into multiple dimensions through explicit membership Statements where evidence supports those correspondences.
+
+### 5.4.3 Activation upper grammar {#5.4.3-activation-upper-grammar}
+
+Describes Contexts, Interactions, Roles, Actors, behavior definitions, behavior occurrences, execution context, preconditions, transformations, outputs, and postconditions.
+
+The Activation grammar describes:
+
+- Behavior definitions.  
+- Behavior invocations.  
+- Input and output structures.  
+- Preconditions.  
+- Transformations.  
+- Postconditions.  
+- State assignments.  
+- Execution context.  
+- State-transition provenance.
+
+Activation Grammar Hierarchical Schema Statement:
+
+```
+Interaction : (Interaction, Context, Role, Actor)
+```
+
+The distinct components `Interaction`, `Context`, `Role`, and `Actor` are the Activation upper grammar's root Kinds. Each line identifies one production and its one canonical reified CSPO Statement type. The same type is used for induction, recognition, and generation; an alternative tuple is a different production, not another variant of the same production. They establish the semantic entry points through which behavior definitions, invocations, role participation, and actor participation are recognized and derived.
+
+## 5.5 Augmentation Layers Agents {#5.5-augmentation-layers-agents}
+
+What layers consume / produce and how apply, fold, merge and unfold performs on each layer state graph.
+
+### 5.5.1 Augmentation Orchestrator Service Agent {#5.5.1-augmentation-orchestrator-service-agent}
+
+The Augmentation Orchestrator Service Agent is the bidirectional messaging coordinator and repository-facing owner of the unified Base Model representation. It maintains or coordinates access to the common RDF graph, exposes its snapshots and deltas as RDF/XML messages, and communicates to and from the Aggregation, Alignment, and Activation layer agents. The orchestrator does not perform the layers' domain-specific merge logic; it routes, validates, versions, applies, and republishes their Base Model messages.
+
+The Orchestrator MUST:
+
+1. Accept source-adapter events and normalize them into URI-identified, reified Base Model CSPO Statements serialized as RDF/XML.  
+2. Maintain the current Base Model graph/version and the event history needed for incremental processing, checkpointing, and replay.  
+3. Publish full snapshots or scoped Base Model deltas to each relevant layer input stream. Messages MUST identify the target layer, Base Model version, event type, schema version, and correlation/causation identifiers.  
+4. Receive each layer's unfolded Base Model RDF/XML result, validate the RDF/XML syntax and Base Model structure, and verify the referenced source Statements, Resource identities, provenance, and transformation metadata.  
+5. Apply accepted layer deltas to the unified graph without overwriting source assertions or collapsing distinct Resource identities merely because a layer derived a correspondence.  
+6. Record the producing layer, source event, layer-view version, upper-grammar version, import/projection grammar and mapping versions, derivation identifiers, and resulting Base Model version.  
+7. Redistribute accepted deltas to dependent layers and subscribers according to declared layer dependencies, subscriptions, and routing policy.  
+8. Detect replayed or cyclic publications using message IDs, idempotency keys, correlation/causation chains, producer identity, and Base Model versioning.  
+9. Support snapshot/replay, retry, dead-letter routing, backpressure, and observable delivery outcomes.
+
+The normal exchange is mediated by the Orchestrator: `Orchestrator → Layer` carries Base Model RDF/XML snapshots/deltas for folding; `Layer → Orchestrator` carries the unfolded Base Model RDF/XML delta and result metadata. A layer MAY expose its domain-view graph for diagnostics or persistence, but that view is not accepted as a Base Model update until its Unfold transformation has produced and validated the canonical Base Model representation.
+
+The Orchestrator MUST distinguish an event received from a source adapter, an event sent to a layer, a layer result received, and a Base Model delta accepted for publication. Receipt of a layer message alone MUST NOT be interpreted as successful application of its delta. Publication and repository mutation remain explicit IO effects governed by the functional State / IO boundary.
+
+### 5.5.2 Aggregation Layer Service Agent {#5.5.2-aggregation-layer-service-agent}
+
+The Aggregation Layer is responsible for transforming source-level Base Model Statements into structurally classified and semantically enriched representations. Its primary purpose is to discover and infer the underlying Resource, Occurrence, Kind, Class, Instance, Attribute, and Value structures that characterize the entities and relationships represented by the incoming data.
+
+The Aggregation Layer operates through its domain-model view, expressed by the Aggregation upper grammar:
+
+```
+Class : (Class, Instance, Attribute, Value)
+```
+
+Its responsibility is type and state inference through Kinds: discover recurring player, attribute, and value structures and materialize validated Kind definitions. The SGE performs descriptive grammar induction and Kind-pattern recognition. FCA supplies formal-concept evidence for common attributes and candidate Kinds. CPPE / the Index Service assigns and maintains deterministic Resource PrimeIDs and contextual signatures used for candidate filtering. ML classification proposes Resource, type, and state assignments from occurrence and hierarchy features. The layer validates all proposals against its Kind definitions and grammar before materialization.
+
+#### 5.5.2.1 Aggregation Layer Apply {#5.5.2.1-aggregation-layer-apply}
+
+The Apply operation is responsible for orchestrating the Aggregation Agent's event-processing lifecycle.
+
+It consumes incoming Base Model Statement events from the Augmentation Orchestrator and maintains the Aggregation Layer's accumulated domain-view state. Incoming events may represent newly discovered Resources, added or revised Statements, Resource Occurrences, changes in relationships, or updates to existing semantic structures.
+
+The Apply operation MUST:
+
+1. Receive and select incoming Base Model events relevant to Aggregation.  
+2. Retrieve the current Aggregation domain-view state and its associated dependencies.  
+3. Preserve references to the original Resources, Statements, Occurrences, source systems, and provenance.  
+4. Identify the relevant processing Context and ContextKind.  
+5. Coordinate the folding, recognition, Kind resolution, semantic derivation, and merging operations.  
+6. Maintain the processing state necessary for incremental and reactive execution.  
+7. Publish accepted results through the Aggregation Agent's output interface.
+
+The operation MUST take into account previously accumulated Aggregation knowledge. Classification and structural inference are not performed solely on isolated incoming Statements: newly received information must be interpreted in relation to the structures and Kinds already recognized by the layer.
+
+The Aggregation Agent SHOULD process independent event streams concurrently where dependencies permit, while preserving the consistency of the semantic state and the ordering constraints relevant to each derivation.
+
+Apply coordinates the operations but MUST NOT itself introduce implicit semantic interpretations or bypass the grammar and validation mechanisms of the SGE.
+
+#### 5.5.2.2 Aggregation Layer Fold {#5.5.2.2-aggregation-layer-fold}
+
+The Fold operation translates the incoming unified Base Model representation into the Aggregation domain-model view.
+
+The Aggregation Agent MUST begin Fold by parsing the incoming Base Model RDF/XML through its versioned Base-Model-to-Aggregation import productions. The SGE resolves the source CSPO role Kinds, Kind definition Statements, and relevant hierarchy ContextKinds, then materializes Aggregation view Statements in the Class, Instance, Attribute, and Value model. Each view Statement MUST retain links to its source Base Model Statement and Occurrences.
+
+The import grammar MUST be selected against the message's declared Base Model schema version and the active Aggregation grammar/mapping version. Parsing MUST be deterministic for a fixed RDF graph, grammar, and parameters. It MUST NOT infer that similarly shaped Resources are identical; identity resolution and structural classification remain explicit SGE / Merge responsibilities.
+
+The Aggregation parser MUST parse the resulting Aggregation RDF/XML view Statements against the Aggregation upper grammar and its root-Kind set `{Class, Instance, Attribute, Value}`, then materialize an `AggregationObjectModel`. Each `Class`, `Instance`, `Attribute`, and `Value` object MUST preserve its exact grammar-defined tuple positions, resolved root-Kind identity, reified view-Statement URI, links to source Base Model Statements / Occurrences, hierarchy, and observed-versus-derived status. The parser's model and parse-result envelope are the input to Aggregation Merge; the grammar transformation output document alone is not the Merge object model.
+
+For example, source Statements describing a Person and its relationships may be represented in the Aggregation view as candidate Instance and Attribute structures:
+
+```
+Source Statements:
+
+(Person, :aPerson, :wife, :anotherPerson)
+(Person, :aPerson, :marryDate, :aDate)
+
+Folded Aggregation View:
+
+Instance : :aPerson
+Class    : Person
+Attribute: :wife
+Value    :anotherPerson
+
+Attribute: :marryDate
+Value    :aDate
+```
+
+Folding is also the principal point at which the folded structures and the layer's domain-view schema are analyzed by the SGE.
+
+The Folding operation MUST support two complementary grammatical activities.
+
+**A. Descriptive grammar induction and refinement**
+
+The SGE analyzes the folded Statement structures to identify recurring patterns and infer candidate productions describing the Aggregation domain.
+
+This includes:
+
+- Recurring Class and Instance structures.  
+- Shared Attributes and their possible Values.  
+- Common structural relationships between Instances.  
+- Context, Subject, Predicate, and Object role patterns.  
+- Resource and Resource Occurrence classifications.  
+- ContextKind, SubjectKind, PredicateKind, and ObjectKind patterns.  
+- Structural composition, containment, grouping, and cardinality.  
+- Type and State distinctions arising from recurring attributes and values.
+
+Candidate productions MAY be inferred from repeated Statement patterns, shared attributes, common values, structural arrangements, and other available evidence.
+
+Formal Concept Analysis (FCA) MAY contribute to the identification of shared properties and candidate generalizations. Other structural or statistical evidence mechanisms MAY also be used.
+
+An induced production MUST retain its supporting occurrences, evidence, provenance, confidence, and epistemic status. It MUST be distinguished from an already validated production.
+
+**B. Recognition against the Aggregation upper grammar**
+
+The SGE recognizes incoming folded structures against the currently applicable Aggregation upper grammar.
+
+Recognition identifies:
+
+- Existing Classes and their Instances.  
+- Candidate or previously resolved Kinds.  
+- Attribute and Value structures.  
+- Partial or incomplete Instance descriptions.  
+- Recurring structural relationships.  
+- Candidate correspondences with previously recognized Aggregation structures.  
+- Structures that represent new variants or may require grammar evolution.
+
+Kind retrieval and resolution MUST use the relevant Base Model Resource Occurrences and the semantic context of the incoming Statements.
+
+An incoming structure that does not conform to an existing production MUST NOT automatically be rejected. It may represent an incomplete structure, an unknown variant, a new candidate Kind, or evidence that the descriptive grammar requires refinement.
+
+Recognition and grammar induction MUST remain distinguishable. The active grammar version used for recognition MUST remain stable during the processing operation. Newly induced candidate productions become available for runtime use only after the applicable validation and publication policy is satisfied.
+
+#### 5.5.2.3 Aggregation Layer Merge {#5.5.2.3-aggregation-layer-merge}
+
+The Merge operation applies the Aggregation upper grammar to derive new semantic structures from the recognized and resolved folded Statements. Its input is the immutable `AggregationObjectModel` emitted by the Aggregation parser, delivered through the Aggregation Merge reactive stream. Merge MUST operate on the typed Class / Instance / Attribute / Value objects, each resolved against the Aggregation root-Kind set, and their retained Statement / Occurrence references rather than treating raw RDF/XML as its domain object model. Accepted derived Aggregation Statements MUST be parsed through the Aggregation parser and reflected in the returned `MergedAggregationObjectModel` before that model is made available to subsequent merge operations.
+
+Its purpose is to enrich the Aggregation domain view by combining, generalizing, classifying, and completing compatible structures, and by materializing meaningful inferred Statements that follow from the available productions and evidence.
+
+The SGE performs this operation as a constrained generative derivation rather than as an unrestricted graph expansion or simple union of incoming Statements.
+
+The derivation process MUST be grounded in the existing Base Model Resources, Occurrences, Statements, and resolved Kinds wherever the production requires them.
+
+The Aggregation Merge operation SHOULD support the following activities:
+
+**A. Kind and Class derivation**
+
+Apply validated productions to derive or refine Classes and Kinds that generalize recurring Instance structures.
+
+Instances sharing compatible structural characteristics may be grouped under a common Class or Kind. The derivation may identify common attributes, common value patterns, and shared relationships.
+
+The system MUST preserve the distinction between an observed Instance and an inferred Class or Kind. A derived classification MUST retain the occurrences and productions that support it.
+
+**B. Instance aggregation and structural composition**
+
+Combine compatible Statements describing the same or related semantic entities into a coherent Aggregation view.
+
+For example, Statements describing a Person, a spouse relationship, and a marriage date may support the derivation of a more general Husband or Marriage-related structure, depending on the applicable Kinds and productions.
+
+The derivation MUST preserve the underlying Resource identities and source Occurrences. It MUST NOT treat structural similarity alone as sufficient evidence that two distinct Resources are identical.
+
+**C. Attribute and Value derivation**
+
+Identify shared Attributes, aggregate compatible Values, and derive missing or implied attribute structures when supported by the grammar and available evidence.
+
+The process MAY infer that an Instance belongs to a Class based on its Attributes and Values, or derive a more general Attribute classification from recurring relationships.
+
+The generator MUST distinguish between:
+
+- An observed Attribute and Value.  
+- An inferred Attribute or Value relationship.  
+- A generalized Attribute pattern.  
+- A hypothesized or unresolved value.
+
+It MUST NOT invent factual attribute values merely to complete a production.
+
+**D. Hierarchical and compositional derivation**
+
+Apply productions describing the composition and containment of higher-level structures from lower-level Instances and their Attributes.
+
+This includes recursive structures, aggregate memberships, cardinality constraints, and other relationships defined by the Aggregation upper grammar.
+
+Candidate expansions MUST be bounded by production applicability, recursion depth, structural cardinality, Context, Kind compatibility, and the configured generation limits.
+
+**E. Candidate validation and materialization**
+
+Every generated structure MUST be evaluated against:
+
+- Kind and Class compatibility.  
+- Production conformity.  
+- Required and optional constituents.  
+- Cardinality and datatype constraints.  
+- Attribute and Value compatibility.  
+- Hierarchical and compositional consistency.  
+- Contextual scope.  
+- Supporting evidence and production status.
+
+Only candidates satisfying the applicable validation and materialization policies MAY be materialized as derived Statements in the Aggregation domain view.
+
+The Aggregation Merge operation MAY use FCA and other evidence mechanisms to support candidate selection, generalization, and validation. Such mechanisms contribute evidence; they do not independently establish semantic truth.
+
+Accepted results MUST preserve derivation provenance, grammar version, source Statement references, and the evidence supporting each inferred structure.
+
+#### 5.5.2.4 Aggregation Layer Unfold {#5.5.2.4-aggregation-layer-unfold}
+
+The Unfold operation transforms the resulting Aggregation domain view back into the unified Base Model representation.
+
+The Aggregation Agent MUST begin Unfold by applying its versioned Aggregation-to-Base-Model projection productions to the accepted merged Aggregation object model. The SGE translates accepted Class, Instance, Attribute, Value, Kind, and hierarchical structures into reified CSPO Base Model Statements and Resource Occurrence relationships. It MUST reuse original Resource and Statement URIs where the result denotes the same semantic entities/assertions, and allocate stable new URIs for genuinely derived Resources, Occurrences, and Statements according to the Registry/Naming policy.
+
+The output MUST be a Base Model RDF/XML delta, not an untyped Aggregation document. The delta MUST be validated against the Base Model schema and carry the Aggregation import/projection grammar, mapping, input snapshot, and derivation identifiers before publication to the Orchestrator.
+
+The unfolding transformation MUST preserve:
+
+- Original Resource and Statement identities wherever applicable.  
+- References to the source Occurrences used in the derivation.  
+- The distinction between source assertions and derived Statements.  
+- The inferred or validated status of generated Kinds and productions.  
+- Derivation provenance and supporting evidence.  
+- The Aggregation grammar version and relevant Context.  
+- The semantic relationships between the original and derived structures.
+
+Unfolding produces an explicit semantic delta containing additions, revisions, newly derived relationships, and any applicable retractions or invalidations.
+
+The resulting Statements are published to the Augmentation Orchestrator and unified Base Model endpoint. They become available to the other pipeline layers, particularly Alignment, which may consume the classified and enriched Aggregation structures as input to cross-source comparison and dimensional alignment.
+
+Unfolding MUST NOT silently overwrite source assertions or modify original datasource records. Any external write-back requires an explicit datasource policy, authorization, and transaction boundary.
+
+### 5.5.3 Alignment Service Agent {#5.5.3-alignment-service-agent}
+
+The Alignment Layer is responsible for establishing semantic correspondences and relationships between structures represented in the Aggregation domain view and structures originating from different sources or domain models.
+
+Its main purpose is to align entities, Kinds, attributes, relationships, and dimensional structures, enabling the framework to recognize equivalent or compatible concepts, complete supported semantic relationships, and derive coherent cross-source representations.
+
+The Alignment Layer operates through its domain-model view, expressed by the Alignment upper grammar:
+
+```
+Dimension : (Dimension, Fact, Axis, Value)
+```
+
+The Alignment Agent uses this representation to express N-ary dimensional relationships and to compare semantic structures whose original representations may differ.
+
+#### 5.5.3.1 Alignment Layer Apply {#5.5.3.1-alignment-layer-apply}
+
+The Apply operation orchestrates the Alignment Agent's event-processing lifecycle.
+
+It consumes Base Model Statements and, in particular, the classified and enriched structures made available by the Aggregation Layer. It also consumes previously accumulated Alignment knowledge and any relevant source or target domain structures required for comparison.
+
+The Apply operation MUST:
+
+1. Receive incoming Base Model and Aggregation-derived Statement events.  
+2. Retrieve the current Alignment domain-view state.  
+3. Identify the relevant source and target structures, Kinds, Contexts, and dimensional scopes.  
+4. Retrieve existing correspondences, mappings, dimensional facts, and alignment evidence.  
+5. Coordinate folding, recognition, correspondence resolution, generative derivation, validation, and merge.  
+6. Maintain dependencies between source structures, correspondences, and derived dimensional relationships.  
+7. Publish accepted alignment results through the unified Base Model endpoint.
+
+The Alignment Agent MUST retain the identity and provenance of the source structures participating in an alignment. Correspondence and compatibility results are derived semantic information; they MUST NOT automatically replace or collapse the original source identities.
+
+Apply SHOULD support incremental processing. A change to one source structure should trigger re-evaluation of the alignments and dimensional facts that depend on it without requiring unrelated structures to be recomputed.
+
+The operation MUST distinguish the recognition of a possible correspondence from its acceptance as a validated alignment.
+
+#### 5.5.3.2 Alignment Layer Fold {#5.5.3.2-alignment-layer-fold}
+
+The Fold operation translates incoming Base Model and Aggregation Statements into the Alignment domain view.
+
+The Alignment Agent MUST begin Fold by parsing relevant source and Aggregation-derived Base Model Statements through its versioned Base-Model-to-Alignment import productions. The SGE materializes Dimensions, Facts, Axes, Values, correspondence structures, and their hierarchical child Statement occurrences. Each dimensional Fact and Axis Value MUST retain references to the Base Model Statements and, where applicable, the Aggregation-derived Statements from which it was recognized.
+
+The grammar transformation MUST preserve source and target Resource identities and distinguish an asserted source fact from a derived dimensional representation. Correspondence recognition, dimensional compatibility, and semantic translation remain SGE responsibilities.
+
+The Alignment parser MUST parse the resulting Alignment RDF/XML view Statements against the Alignment upper grammar and its root-Kind set `{Dimension, Fact, Axis, Value}`, then materialize an `AlignmentObjectModel`. Each `Dimension`, `Fact`, `Axis`, and grammar-defined `Value` object MUST preserve its exact tuple positions, resolved root-Kind identity, reified view-Statement URI, references to the source Base Model and Aggregation Statements, axis/value relationships, correspondence classification, and unresolved / ambiguous status. The parser's model and parse-result envelope are the input to Alignment Merge; the grammar transformation output document alone is not the Merge object model.
+
+For example, source Statements describing a Person, a marriage relationship, and a marriage date may be folded into a Marriage dimensional fact:
+
+```
+Source Aggregation Statements:
+
+(Person, :aPerson, :marriedWith, :anotherPerson)
+(Person, :aPerson, :marryDate, :aDate)
+
+Folded Alignment View:
+
+Dimension : Marriage
+Fact      : :aMarriage
+Axis      : church
+Value     : :aChurch
+
+Axis      : date
+Value     : :aDate
+
+Axis      : husband
+Value     : :aPerson
+
+Axis      : wife
+Value     : :anotherPerson
+```
+
+The folding operation MUST preserve references to the source Statements from which each dimensional fact and axis value has been derived.
+
+The SGE performs the following grammatical activities during Folding.
+
+**A. Descriptive grammar induction and refinement**
+
+The SGE analyzes folded dimensional structures and alignment evidence to infer or refine productions describing the Alignment domain.
+
+This includes:
+
+- Dimension, Fact, Axis, and Value patterns.  
+- Repeated dimensional relationships across sources.  
+- Corresponding Kinds and their structural attributes.  
+- Attribute and relationship correspondences.  
+- Common and differing axis arrangements.  
+- Structural and functional similarities between domain models.  
+- Contextual and temporal relationships.  
+- Ordering and state/event relationships.  
+- Candidate semantic translation and transformation patterns.
+
+The induced grammar SHOULD capture both the structure of dimensional facts and the conditions under which different domain representations can be considered equivalent, compatible, related, or transformable.
+
+Production induction MAY use evidence from existing alignments, shared Kinds, structural unification, FCA, CPPE, dimensional compatibility, and other configured evidence mechanisms.
+
+Candidate productions MUST retain the source structures and evidence from which they were inferred. They MUST NOT become authoritative mappings merely because a pattern has been observed repeatedly.
+
+**B. Recognition against the Alignment upper grammar**
+
+The SGE recognizes the incoming folded structures against the applicable Alignment upper grammar.
+
+Recognition identifies:
+
+- Candidate correspondences between Kinds.  
+- Candidate correspondences between productions.  
+- Equivalent or structurally compatible entities.  
+- Corresponding Attributes and relationships.  
+- Dimensional facts and their axis arrangements.  
+- Compatible or convertible dimensions and values.  
+- Ordering relationships and state/event networks.  
+- Partial, ambiguous, or unresolved mappings.
+
+Recognition MUST consider more than lexical or identifier similarity. It SHOULD take into account structural composition, functional resolution, dimensional compatibility, contextual scope, and supporting instance-level evidence.
+
+The Alignment grammar MUST allow uncertain and partial results. An unresolved correspondence MUST remain explicitly represented rather than being forced into an equivalence classification.
+
+As with Aggregation, candidate productions inferred during Folding MUST be validated and published before becoming part of the active runtime grammar. Recognition MUST use a consistent grammar version throughout the derivation operation.
+
+#### 5.5.3.3 Alignment Layer Merge {#5.5.3.3-alignment-layer-merge}
+
+The Merge operation applies the Alignment upper grammar to derive semantic correspondences and aligned structures from recognized and dimensionally represented input Statements. Its input is the immutable `AlignmentObjectModel` emitted by the Alignment parser, delivered through the Alignment Merge reactive stream. Merge MUST operate on the typed Dimension / Fact / Axis / Value objects, each resolved against the Alignment root-Kind set, and their retained Statement / Occurrence references. Accepted derived dimensional facts, correspondences, mappings, and transformations MUST be parsed through the Alignment parser and reflected in the returned `MergedAlignmentObjectModel` before that model is made available to subsequent merge operations.
+
+Its purpose is to produce coherent cross-source semantic representations while preserving the original identities, structures, and provenance of the participating sources.
+
+The SGE performs generative derivation to construct candidate dimensional facts, mappings, correspondences, links, and transformations that are permitted by the Alignment grammar.
+
+The Alignment Merge operation SHOULD support the following activities.
+
+**A. Kind and production correspondence derivation**
+
+Derive candidate correspondences between source and target Kinds and between their associated productions.
+
+This includes identifying:
+
+- Equivalent Kinds.  
+- Compatible but differently structured Kinds.  
+- Subsumption and specialization relationships.  
+- Partial structural correspondences.  
+- Functional similarities and differences.  
+- Correspondences requiring explicit transformation.
+
+The derivation MUST distinguish equivalence from compatibility and transformability. Similar input and output structures alone MUST NOT establish semantic equivalence.
+
+**B. Dimensional fact generation**
+
+Compose recognized source structures into dimensional facts containing the relevant dimensions, axes, and axis values.
+
+The generator MAY derive higher-level facts by combining compatible Aggregation structures and their relationships.
+
+For example, several source Statements describing a Person, a spouse relationship, a date, and related entities may be composed into a Marriage fact with explicit husband, wife, date, and other applicable axes.
+
+Such compositions MUST conform to the cardinality, datatype, contextual, and dimensional constraints of the Alignment upper grammar.
+
+**C. Axis and value correspondence derivation**
+
+Derive mappings between axes and values that represent the same or related semantic dimensions across different domain models.
+
+This includes:
+
+- Axis correspondence.  
+- Axis specialization or generalization.  
+- Value correspondence.  
+- Attribute and relationship completion.  
+- Dimensional projection.  
+- Axis shifts and ordering transformations.  
+- Context-dependent dimensional mappings.
+
+The derivation MUST preserve the original axis and value references and record the mapping or transformation used.
+
+**D. Dimensional compatibility and transformation**
+
+Generate candidate transformations where dimensions are related but not directly identical.
+
+Examples include:
+
+- Identical dimensions.  
+- The same dimension represented with convertible units.  
+- Compatible dimensions using different structures.  
+- Related dimensions requiring a semantic transformation.  
+- Context-dependent correspondences.  
+- Incompatible dimensions.  
+- Dimensions for which the available evidence is insufficient.
+
+Dimensional conversion and semantic translation MUST be explicit derivations. Original facts and values MUST remain identifiable, and the transformation provenance MUST be retained.
+
+**E. Cross-source entity and relationship enrichment**
+
+Generate missing or implied links and attributes when the correspondence evidence and Alignment grammar support their derivation.
+
+The generator MAY complete a dimensional fact by deriving relationships between already aligned entities, or by composing corresponding source structures into a target domain representation.
+
+It MUST NOT infer identity or factual equivalence solely because two entities participate in similar structures. Uncertain mappings MUST remain classified as partial, ambiguous, or hypothetical as appropriate.
+
+**F. Candidate validation and materialization**
+
+Generated alignment candidates MUST be evaluated against:
+
+- Structural correspondence and unification constraints.  
+- Kind and production compatibility.  
+- Dimensional and unit compatibility.  
+- Cardinality and datatype constraints.  
+- Contextual and temporal conditions.  
+- Functional compatibility.  
+- Source and target identity preservation.  
+- Evidence and confidence requirements.  
+- The applicable Alignment merge policy.
+
+The Alignment Agent MUST distinguish the following kinds of outcomes:
+
+- Exact identity.  
+- Semantic equivalence.  
+- Structural compatibility.  
+- Subsumption or generalization.  
+- Partial correspondence.  
+- Transformable correspondence.  
+- Conflict.  
+- Ambiguity.  
+- Unsupported or insufficient evidence.
+
+Only candidates satisfying the applicable validation and materialization policies MAY be materialized as accepted alignment Statements.
+
+The resulting Statements MUST identify the source and target structures, alignment classification, supporting evidence, confidence or score where computed, applicable mapping or translation rule, and derivation provenance.
+
+#### 5.5.3.4 Alignment Layer Unfold {#5.5.3.4-alignment-layer-unfold}
+
+The Unfold operation transforms the accepted Alignment domain-view structures into the unified Base Model representation.
+
+The Alignment Agent MUST apply its versioned Alignment-to-Base-Model projection productions to the accepted merged Alignment object model. The SGE converts dimensional facts, dimensions, axes, axis values, Kind correspondences, mappings, and transformations into reified Base Model CSPO Statements and associated Resource Occurrence structures. The resulting Base Model RDF/XML delta MUST retain both sides of each correspondence and its classification; it MUST NOT replace distinct source identities with a single identity unless an explicit identity-resolution policy has accepted that operation.
+
+The output delta MUST preserve the Alignment grammar, mapping, input Base Model version, dimensional fact identities, and derivation provenance. It MUST be validated as Base Model RDF/XML before it is published to the Orchestrator.
+
+The transformation MUST preserve:
+
+- The identities of the original source and target Resources.  
+- References to the source Statements and Aggregation-derived structures.  
+- Dimensional fact, dimension, axis, and value identities.  
+- Alignment classifications and correspondence types.  
+- Mapping and transformation definitions.  
+- Supporting evidence and confidence information.  
+- Grammar versions and derivation provenance.  
+- Unresolved or ambiguous correspondence status.
+
+Unfolding MUST publish explicit alignment Statements rather than silently rewriting the original source structures into a common representation.
+
+The resulting semantic delta MAY include accepted correspondences, dimensional facts, axis and value mappings, completed relationships, and explicit transformation definitions.
+
+The delta is published to the unified Base Model endpoint and made available to downstream layers, particularly Activation, which may use the aligned facts and relationships to derive behavioral contexts, interactions, roles, actors, and state transitions.
+
+The Alignment Agent MUST preserve the distinction between a correspondence proposal, a validated mapping, and an authoritative identity resolution. Destructive source updates or external write-back require explicit authorization and datasource transaction policies.
+
+### 5.5.4 Activation Service Agent {#5.5.4-activation-service-agent}
+
+The Activation Layer is responsible for interpreting the aligned semantic structures as executable domain knowledge. Its principal purpose is to identify and derive application use cases, interaction contexts, roles, actors, behavioral definitions, behavioral occurrences, and state transitions.
+
+The Activation Layer uses the DCI domain-model view, expressed by the Activation upper grammar:
+
+```
+Interaction : (Interaction, Context, Role, Actor)
+```
+
+The Activation Layer consumes aligned and dimensionally structured knowledge and derives behavioral structures from applicable productions. It distinguishes the description of a behavior from a particular invocation or execution of that behavior.
+
+#### 5.5.4.1 Activation Layer Apply {#5.5.4.1-activation-layer-apply}
+
+The Apply operation orchestrates the Activation Agent's event-processing and behavior-materialization lifecycle.
+
+It consumes incoming Base Model Statements, particularly the dimensional facts, aligned entities, relationships, and transformations produced by the Alignment Layer. It also consumes existing Activation knowledge, behavioral definitions, interaction histories, and relevant state information.
+
+The Apply operation MUST:
+
+1. Receive incoming Base Model and Alignment-derived Statement events.  
+2. Retrieve the current Activation domain-view state.  
+3. Identify relevant Contexts, Interactions, Roles, Actors, Kinds, and behavioral productions.  
+4. Retrieve the current state and execution history required by the applicable behavioral definitions.  
+5. Coordinate folding, behavioral recognition, grammar derivation, precondition evaluation, validation, and materialization.  
+6. Maintain dependencies between behavioral definitions, their input structures, and resulting state transitions.  
+7. Distinguish proposed, predicted, authorized, executed, and committed results.  
+8. Publish accepted behavioral and state-transition Statements through the unified Base Model endpoint.
+
+The Activation Agent MUST consider the accumulated semantic state rather than evaluating each incoming event in isolation. A behavior may become applicable because several previously received Statements jointly satisfy its preconditions.
+
+Apply MUST also preserve the distinction between identifying a possible behavior and authorizing its execution. The existence of a recognized behavioral production or a satisfied precondition MUST NOT automatically trigger an external operation.
+
+The Activation Agent MAY operate in explicit, reactive, and predictive modes according to the applicable policy.
+
+- Explicit processing responds to a requested or declared behavior invocation.  
+- Reactive processing identifies applicable behaviors as a result of changes in the current semantic state.  
+- Predictive processing derives hypothetical or expected transitions without asserting that they have been executed.
+
+Authorization and external side effects MUST remain controlled by their respective execution and governance boundaries.
+
+#### 5.5.4.2 Activation Layer Fold {#5.5.4.2-activation-layer-fold}
+
+The Fold operation transforms incoming Base Model and Alignment Statements into the Activation domain-model view.
+
+The Activation Agent MUST begin Fold by parsing relevant Base Model and Alignment Statements through its versioned Base-Model-to-Activation import productions. The SGE projects recognized entities, dimensional facts, relationships, attributes, values, and state/event hierarchies into Interaction, Context, Role, and Actor structures.
+
+The grammar transformation MUST preserve the identities and provenance of aligned facts, participating Resources, and state/event records. It MUST maintain the distinction between behavior definitions, candidate invocations, predictions, and observed executions. Recognition of a behavior, authorization, and execution remain separate operations governed by the Activation upper grammar and policy boundaries; they are not effects of Fold.
+
+The Activation parser MUST parse the resulting Activation RDF/XML view Statements against the Activation upper grammar and its root-Kind set `{Interaction, Context, Role, Actor}`, then materialize an `ActivationObjectModel`. Each `Interaction`, `Context`, `Role`, and `Actor` object MUST preserve its exact tuple positions, resolved root-Kind identity, reified view-Statement URI, aligned fact and Base Model source references, behavioral-definition versus invocation classification, and predicted / executed / committed status. The parser's model and parse-result envelope are the input to Activation Merge; the grammar transformation output document alone is not the Merge object model.
+
+For example, aligned dimensional facts describing a money transfer may be folded into a candidate behavioral context:
+
+```
+Input Alignment Facts:
+
+(Transfers, :aMoneyTransfer, :sourceAccount, :anAccount)
+(Transfers, :aMoneyTransfer, :destinationAccount, :anotherAccount)
+(Transfers, :aMoneyTransfer, :amount, :anAmount)
+
+Folded Activation View:
+
+Context     : MoneyTransfer
+Interaction : :aMoneyTransfer
+Role        : AccountDebit
+Actor       : :sourceAccount
+Role        : AccountCredit
+Actor       : :destinationAccount
+```
+
+The folding operation MUST preserve references to the source dimensional facts and aligned Statements.
+
+The SGE performs two complementary grammatical activities during Activation Folding.
+
+**A. Descriptive behavioral grammar induction and refinement**
+
+The SGE analyzes recognized Activation structures, existing interaction records, and behavioral evidence to infer or refine productions describing the Activation domain.
+
+This includes:
+
+- Context and Interaction structures.  
+- Role and Actor participation patterns.  
+- Behavioral definitions and their constituent structures.  
+- Input and output Statement patterns.  
+- Preconditions and postconditions.  
+- Preserved entity structures.  
+- State assignments and transformations.  
+- Temporal and ordering relationships.  
+- Interaction composition and dependencies.  
+- Recurring invocation and execution patterns.
+
+The descriptive Activation grammar SHOULD distinguish reusable behavioral definitions from individual behavioral invocations and executions.
+
+For example, a MoneyTransfer behavior definition may describe the required source account, destination account, amount, preconditions, and expected state transformations. A particular transfer invocation represents a specific use of that definition with concrete participants and values.
+
+Candidate behavioral productions MUST retain their evidence and provenance. Observed executions, inferred behavioral definitions, and hypothesized behavior patterns MUST remain epistemically distinct.
+
+**B. Recognition against the Activation upper grammar**
+
+The SGE recognizes incoming folded structures against the applicable Activation upper grammar.
+
+Recognition identifies:
+
+- Candidate Contexts and Interactions.  
+- Role and Actor assignments.  
+- Behavioral definitions and their possible invocations.  
+- Input patterns and required participants.  
+- Preconditions and currently satisfied conditions.  
+- Preserved semantic structures.  
+- Expected transformations and outputs.  
+- Postconditions and possible resulting states.  
+- Dependencies between behavioral productions.
+
+Recognition MUST evaluate the semantic structure of the invocation, not merely the presence of a matching Interaction or Context identifier.
+
+A candidate behavior may be recognized as complete, incomplete, ambiguous, invalid, or currently inapplicable depending on the resolved Kinds, constituent structures, preconditions, and available state information.
+
+Recognition of a behavioral invocation MUST NOT be confused with its authorization or execution.
+
+As with the other layers, newly inferred behavioral productions remain candidates until validated and published. Runtime recognition and derivation MUST use a consistent version of the Activation upper grammar.
+
+#### 5.5.4.3 Activation Layer Merge {#5.5.4.3-activation-layer-merge}
+
+The Merge operation applies the Activation upper grammar to derive possible behavioral invocations, Interaction structures, and state transitions from recognized and aligned semantic structures. Its input is the immutable `ActivationObjectModel` emitted by the Activation parser, delivered through the Activation Merge reactive stream. Merge MUST operate on typed Interaction / Context / Role / Actor objects, each resolved against the Activation root-Kind set, and their retained Statement / Occurrence references. Accepted derived behavioral definitions, invocations, and transition Statements MUST be parsed through the Activation parser and reflected in the returned `MergedActivationObjectModel`, retaining the distinction between candidate, validated, predicted, executed, and committed outcomes.
+
+Its purpose is to transform declarative domain knowledge into explicit behavioral structures that describe what operations may be performed, under which conditions, by which Roles and Actors, and with what expected effects.
+
+The SGE applies behavioral productions as constrained generative transformations. A production may describe an input pattern, preconditions, preserved structures, transformations, output patterns, and postconditions.
+
+The Activation Merge operation SHOULD support the following activities.
+
+**A. Behavioral invocation derivation**
+
+Derive candidate Interactions and their corresponding Context, Role, and Actor structures from aligned semantic facts.
+
+A behavioral definition may be applied to a recognized input structure to produce a candidate invocation containing concrete participants, input values, and execution Context.
+
+For example, a MoneyTransfer definition may be applied to aligned source account, destination account, and amount facts to derive a candidate transfer Interaction.
+
+The generated invocation MUST retain its reference to the behavioral definition and the source facts that satisfy its input pattern.
+
+**B. Role and Actor derivation**
+
+Generate the Role and Actor assignments required by the applicable Interaction.
+
+This includes identifying which Resources participate as Actors, which Roles they perform, the Context in which they participate, and the Interaction to which those roles belong.
+
+Role and Actor assignments MUST satisfy the behavioral production's structural and functional constraints. The presence of a Resource in an aligned fact MUST NOT by itself establish that it is authorized or qualified to perform a particular behavior.
+
+**C. Preconditions and applicability evaluation**
+
+Evaluate the preconditions associated with the behavioral production against the current semantic state.
+
+Preconditions MAY include:
+
+- Required entity and relationship structures.  
+- Current values and state assignments.  
+- Dimensional and temporal conditions.  
+- Required Role and Actor participation.  
+- Dependencies on prior Interactions or state transitions.  
+- Authorization and policy conditions, where included in the applicable execution contract.
+
+The evaluation result MUST distinguish satisfied, unsatisfied, incomplete, ambiguous, and indeterminate conditions.
+
+A candidate transition MUST NOT be treated as applicable merely because its structural input pattern has been recognized.
+
+**D. State-transition derivation**
+
+Where preconditions are satisfied, the SGE MAY derive candidate state transitions according to the behavioral production.
+
+A transition describes how the relevant semantic state would change if the behavior were executed.
+
+For example, a transfer behavior may generate candidate debit and credit interactions:
+
+```
+Candidate MoneyTransfer Interaction
+
+:aTransferInteraction
+    Context: MoneyTransfer
+
+    :sourceAccount      :account123
+    :destinationAccount :account456
+    :amount             :anAmount
+
+Candidate AccountDebit Interaction
+
+:aDebitInteraction
+    Role: AccountDebit
+    Actor: :account123
+    Amount: :anAmount
+
+Candidate AccountCredit Interaction
+
+:aCreditInteraction
+    Role: AccountCredit
+    Actor: :account456
+    Amount: :anAmount
+```
+
+Hierarchical Statements Context Interaction Representation:
+
+```
+aTransferInteraction: (:aTransferInteraction, MoneyTransfer, :sourceAccount, :account123)
+aTransferInteraction: (:aTransferInteraction, MoneyTransfer,:destinationAccount, :account456)
+aTransferInteraction: (:aTransferInteraction, MoneyTransfer, :amount, :anAmount)
+aDebitInteraction: (:aTransferInteraction, AccountDebit, :sourceAccount, :account123)
+aDebitInteraction: (:aTransferInteraction, AccountDebit, :amount, :anAmount)
+aCreditInteraction: (:aTransferInteraction, AccountCredit, :destinationAccount, :account456)
+aCreditInteraction: (:aTransferInteraction, AccountCredit, :amount, :anAmount)
+```
+
+These structures describe a possible behavioral composition. They do not establish that a debit or credit operation has actually occurred.
+
+The derivation MUST preserve the distinction between the expected resulting state and the actual state recorded after execution.
+
+**E. Postcondition and consistency validation**
+
+Evaluate the derived outputs and resulting state against the postconditions and constraints of the behavioral production.
+
+Validation SHOULD consider:
+
+- Input and output Kind compatibility.  
+- Preconditions and postconditions.  
+- Preserved entity identity and relationships.  
+- State-transition consistency.  
+- Dimensional and temporal constraints.  
+- Interaction dependencies and ordering.  
+- Transactional and concurrency constraints.  
+- Applicable authorization and execution policies.
+
+A candidate whose expected outputs violate the production's postconditions MUST NOT be materialized as a validated transition.
+
+The Activation Layer MUST distinguish between a predicted result, a hypothetical result, a validated candidate, an executed result, and a committed state transition.
+
+**F. Materialization modes**
+
+The Activation Merge operation MUST support distinct materialization modes:
+
+1. **Explicit materialization:** derives behavioral structures in response to a declared or requested invocation.  
+2. **Reactive materialization:** derives candidate behaviors when changes in the current semantic state satisfy the conditions of an applicable production.  
+3. **Predictive materialization:** derives hypothetical or expected behaviors and state transitions for evaluation or simulation.
+
+Predictive and hypothetical materialization MUST NOT modify authoritative application state.
+
+Recognizing a behavior or deriving a candidate Interaction MUST NOT itself authorize execution. Any actual execution, external side effect, or authoritative state modification requires the applicable authorization, transaction, and execution policies.
+
+**G. Candidate validation and materialization**
+
+Only candidates satisfying the applicable structural, semantic, behavioral, and policy constraints MAY proceed to the corresponding materialization stage.
+
+The materialized results MUST distinguish:
+
+- Behavioral definitions.  
+- Candidate invocations.  
+- Validated invocations.  
+- Predicted or hypothetical transitions.  
+- Executed transitions.  
+- Committed state changes.
+
+Every generated behavioral structure MUST preserve the originating production, grammar version, source facts, Context, Role and Actor bindings, precondition evaluation, expected postconditions, and derivation provenance.
+
+The Activation Merge operation therefore turns aligned semantic knowledge into explicit, traceable behavioral possibilities while keeping semantic derivation separate from execution and external effects.
+
+#### 5.5.4.4 Activation Layer Unfold {#5.5.4.4-activation-layer-unfold}
+
+The Unfold operation transforms the accepted Activation domain-view results into the unified Base Model representation.
+
+The Activation Agent MUST apply its versioned Activation-to-Base-Model projection productions to the accepted merged Activation object model. The SGE converts Contexts, Interactions, Roles, Actors, behavioral definitions, invocations, transitions, and associated provenance into reified Base Model CSPO Statements and hierarchical Statement structures. It MUST retain the distinction between a behavior definition, a candidate invocation, a predicted transition, an executed transition, and a committed state change.
+
+The result MUST be a Base Model RDF/XML delta. In particular, Unfold MUST NOT encode a predicted or hypothetical transition as an observed execution or committed state update. The delta MUST identify the Activation grammar, mapping, input Base Model version, policy/authorization outcome where applicable, and derivation provenance; the Orchestrator validates it before applying or redistributing it.
+
+The unfolding transformation MUST preserve:
+
+- The identity of the behavioral definition and its production.  
+- The identities of the participating Contexts, Interactions, Roles, and Actors.  
+- References to the source Alignment facts and Statements.  
+- Input bindings and evaluated preconditions.  
+- Preserved structures and expected transformations.  
+- Expected and evaluated postconditions.  
+- The distinction between predicted, hypothetical, executed, and committed states.  
+- Execution history and transition provenance, where applicable.  
+- Grammar versions, policy references, and authorization outcomes.
+
+Unfolding MUST NOT convert a predicted or hypothetical transition into an executed fact.
+
+Likewise, an Interaction definition MUST remain distinguishable from a particular invocation, and an invocation MUST remain distinguishable from an actual execution.
+
+The resulting semantic delta may contain new behavioral definitions, candidate or validated Interaction structures, Role and Actor assignments, predicted transitions, executed transition records, and committed state changes, each carrying its proper epistemic and lifecycle status.
+
+The unfolded Statements are published to the unified Base Model endpoint and become available to the facade and other dependent services.
+
+Where actual application state synchronization or datasource write-back is required, it MUST occur through the separately governed execution and IO boundaries. The Activation Agent MUST NOT infer successful execution or commit merely from successful semantic derivation or unfolding.
+
+### 5.5.5 Helper Services {#5.5.5-helper-services}
+
+Functional Helpers for Reactive Streams Processing.
+
+#### 5.5.5.1 Registry Service {#5.5.5.1-registry-service}
+
+Define Registry Helper API Functional Definitions.
+
+#### 5.5.5.2 Naming Service {#5.5.5.2-naming-service}
+
+Define Naming Helper API Functional Definitions.
+
+#### 5.5.5.3 Index Service {#5.5.5.3-index-service}
+
+Define Index Helper API FCA / CPPE / Sets / Functional Definitions.
+
+
+### 5.5.6 Cross-layer component collaboration {#5.5.6-cross-layer-component-collaboration}
+
+The four components cooperate within each layer but have different decision roles. SGE owns grammar induction, parsing / recognition, Kind resolution, generation, and semantic derivation. FCA discovers shared attribute structure and formal concepts. CPPE supplies deterministic Resource PrimeIDs and contextual indexing / comparison evidence. ML estimates classifications, clusters, or regression outcomes from the graph features. FCA, CPPE, and ML results are evidence or proposals; the SGE and layer validation policy control semantic materialization.
+
+| Layer | Main semantic responsibility | SGE | FCA | CPPE / Index | ML |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Aggregation** | Type and state inference through Kinds. | Induces Kind and production definitions; recognizes instance structures. | Finds common player/attribute/value concepts and candidate generalizations. | Assigns / indexes Resource PrimeIDs and contextual signatures for matching and filtering. | Classification proposes Resource, type, and state assignments. |
+| **Alignment** | Ontology matching, linking, completion, and dimensional ordering. | Parses and recognizes dimensions, facts, correspondences, axes, and ContextKind hierarchy. | Supplies concept similarity and candidate schema correspondences. | Compares contextual signatures and role/axis compatibility. | Clustering proposes matches, completions, and dimensional ordering groups. |
+| **Activation** | Behavior grammars, n-ary role relationships, and state flows. | Generates and derives candidate interactions, role structures, and state transitions. | Supplies reusable concept/role patterns. | Filters contextual behavior and transition candidates. | Regression estimates role relationships and state-flow outcomes. |
+
+For each layer, **Apply** selects and coordinates the event; **Fold** parses the Base Model through import productions; **Merge** combines SGE operations with component evidence and layer constraints; **Unfold** projects accepted results through the corresponding Base Model productions. The component outputs MUST retain source Statement references, model and grammar versions, training / inference metadata where applicable, and epistemic status (`observed`, `inferred`, `candidate`, `validated`, or `committed`).
+
+# 6\. Messaging and streaming infrastructure {#6.-messaging-and-streaming-infrastructure}
+
+## 6.1 Messaging model {#6.1-messaging-model}
+
+The pipeline uses asynchronous publish/subscribe messaging for Base Model events. The canonical semantic payload is an RDF graph serialized as RDF/XML. The payload consists of URI-identified, reified Base Model Statements and the Resource, Occurrence, Kind, Context, and provenance resources needed to interpret them. Message envelope metadata is also represented as RDF resources and properties in the RDF/XML document; it MUST NOT be carried solely in an opaque JSON or broker-specific body that cannot be replayed with the graph.
+
+Messages flow in both directions between the Orchestrator and each of the three augmentation layers:
+
+- **Orchestrator to layer:** a Base Model RDF/XML snapshot or delta, addressed to Aggregation, Alignment, or Activation, for Apply and Fold.  
+- **Layer to Orchestrator:** the accepted result after Merge and Unfold, serialized as a Base Model RDF/XML delta, together with references to the layer-view result and the versions/provenance needed to audit it.  
+- **Orchestrator to dependent layers:** after validating and applying a layer's unfolded delta, the Orchestrator publishes the accepted Base Model changes to other subscribed layers according to dependency and routing policy.
+
+The Orchestrator is the shared exchange boundary. Layers do not need to publish private domain-view syntax directly to other layers. A layer's RDF/XML domain view MAY be retained or exposed for diagnostics, but the cross-layer semantic publication contract is the unfolded Base Model RDF/XML representation.
+
+A message SHOULD include the following RDF properties or equivalent reified metadata Statements:
+
+```
+messageId                 stable identifier for this message
+messageType               snapshot, delta, layer input, layer result, retraction, etc.
+eventType                 assertion, update, retraction, grammar change, derivation result, etc.
+producer                  datasource, orchestrator, or layer agent
+consumer / targetLayer    intended recipient or layer
+payloadStatement          one or more reified Base Model Statement resources
+payloadReference          optional immutable RDF/XML payload location
+source / datasource       originating source system, where applicable
+eventTime                 time asserted by the source/event
+processingTime            time the event was processed
+correlationId              end-to-end operation identifier
+causationId                message/event that caused this message
+idempotencyKey             stable deduplication key
+baseModelVersion           source or resulting Base Model graph version
+layerViewVersion           relevant layer-view snapshot/version
+eventSequence              ordering/checkpoint sequence within its scope
+schemaVersion              Base Model or message schema version
+grammarVersion             applicable upper-grammar version
+mappingVersion             semantic mapping/upper-ontology version
+transformationGrammarVersion                import/projection grammar identifier/version/checksum
+transformationDirection    Base-to-layer or layer-to-Base
+provenance                 source, derivation, and evidence references
+assertionStatus            observed, inferred, candidate, validated, retracted, etc.
+```
+
+The RDF/XML document MUST identify its media type as `application/rdf+xml` at the transport boundary and MUST identify the Base Model/message schema version in the RDF graph. A broker may carry a small set of duplicated transport headers for routing, partitioning, or delivery, but the RDF/XML envelope and payload remain the replayable semantic record. If a payload is stored externally, its reference MUST resolve to an immutable, content-addressed or versioned RDF/XML document.
+
+A representative envelope is:
+
+```xml
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:bm="https://example.org/augmentation/base-model#">
+  <rdf:Description rdf:about="urn:message:layer-input:00042">
+    <rdf:type rdf:resource="https://example.org/augmentation/base-model#Message"/>
+    <bm:messageType>LayerInput</bm:messageType>
+    <bm:eventType>BaseModelDelta</bm:eventType>
+    <bm:producer rdf:resource="urn:agent:augmentation-orchestrator"/>
+    <bm:targetLayer rdf:resource="urn:layer:aggregation"/>
+    <bm:payloadStatement rdf:resource="urn:statement:employment:001"/>
+    <bm:baseModelVersion>bm:version:104</bm:baseModelVersion>
+    <bm:correlationId>urn:correlation:operation:991</bm:correlationId>
+    <bm:causationId>urn:message:datasource:00017</bm:causationId>
+    <bm:schemaVersion>1</bm:schemaVersion>
+    <bm:transformationGrammarVersion>aggregation-base-fold:3</bm:transformationGrammarVersion>
+  </rdf:Description>
+  <!-- The referenced reified Statement and its Occurrences/Resources are
+       included in this RDF graph or resolved from the declared snapshot. -->
+</rdf:RDF>
+```
+
+The message envelope does not replace the Base Model Statement identity. Each payload Statement MUST remain independently addressable, and a message MAY carry multiple Statements that form one atomic or logically related delta. Retractions MUST identify the Statement or Resource relationship being retracted and the scope/version to which the retraction applies; they MUST NOT erase provenance or the historical event record.
+
+## 6.2 Stream topics and agents {#6.2-stream-topics-and-agents}
+
+The Orchestrator manages the unified Base Model and coordinates Aggregation, Alignment, and Activation agents. Logical stream names MAY be mapped to the selected broker, but the implementation SHOULD provide distinct logical channels for:
+
+- source-adapter events entering the Orchestrator;  
+- Orchestrator-to-Aggregation, Orchestrator-to-Alignment, and Orchestrator-to-Activation layer inputs;  
+- Aggregation-to-Orchestrator, Alignment-to-Orchestrator, and Activation-to-Orchestrator layer results;  
+- accepted Base Model deltas and snapshots published by the Orchestrator to downstream subscribers;  
+- grammar, mapping, grammar transformation, and schema lifecycle events.
+
+Each layer input message MUST identify whether it is a full snapshot, incremental delta, replay event, or explicit reprocessing request. Each layer result MUST identify the input message(s) it consumed, the source Base Model version, the layer-view version, the grammar/mapping/transformation-grammar versions, and the resulting unfolded Base Model delta. The layer result MAY also reference the merged domain-view graph for inspection, but the Orchestrator applies only a validated Base Model representation.
+
+The Orchestrator SHOULD route updates based on declared dependencies. Aggregation results may be forwarded to Alignment; accepted Alignment results may be forwarded to Activation; all layers MAY receive relevant Base Model changes directly when their declared subscriptions require them. This sequencing is dependency-aware rather than a requirement that all messages pass through every layer in a fixed synchronous chain. Layer agents MAY process independent partitions concurrently, subject to identity, context, and ordering constraints.
+
+To prevent feedback loops, a layer MUST identify itself as producer of its unfolded delta and carry the causation/correlation chain of the input message. The Orchestrator MUST distinguish a newly derived Base Model Statement from a message echoing an already applied Statement. Re-publication of an accepted result MUST be idempotent and MUST NOT cause indefinite re-folding and re-publication without a new semantic delta or explicit reprocessing instruction.
+
+## 6.3 Reliability requirements {#6.3-reliability-requirements}
+
+The stream layer MUST define delivery semantics, retry behavior, idempotency keys, dead-letter handling, ordering guarantees, backpressure, and snapshot/replay behavior.
+
+At-least-once delivery MAY be used if consumers are idempotent. Exactly-once effects require explicit transactional or deduplication mechanisms and MUST NOT be assumed from the broker alone. Message acknowledgement MUST be separated from semantic acceptance: a broker delivery may be acknowledged after durable receipt, while application of the delta remains contingent on RDF/XML validation, Base Model validation, transformation-version checks, semantic policy, and repository commit.
+
+The implementation MUST address:
+
+- **Ordering and partitioning:** preserve ordering where required for a Resource, Statement, Context, source stream, or derivation dependency; do not infer global ordering from broker arrival time.  
+- **Idempotency:** use message IDs and idempotency keys, together with the target Base Model version, to avoid applying the same delta twice.  
+- **Retry and dead letters:** distinguish transient transport/processor failures from malformed RDF/XML, unsupported schema versions, invalid reification, failed grammar transformations, semantic conflicts, and policy rejection. Non-retryable messages MUST be quarantined with diagnostic provenance.  
+- **Backpressure and bounded work:** prevent a slow layer or downstream repository from causing unbounded buffering; expose lag and rejection metrics.  
+- **Snapshots and replay:** rebuild a layer view from a Base Model snapshot plus ordered deltas using the exact schema, import/projection grammar, mapping, and upper-grammar versions recorded for the replay.  
+- **Atomicity and publication:** apply a multi-Statement delta atomically when its statements are declared interdependent; otherwise declare partial-acceptance behavior explicitly. Publish the accepted result only after the Base Model update is committed.  
+- **Auditability:** preserve the original RDF/XML message or its immutable content hash, transformation outcome, validation diagnostics, and resulting graph version.
+
+A failed Fold or Unfold transformation MUST NOT silently drop unmatched Statements or properties. It MUST produce an explicit transformation error or an unmapped-item record, with the affected Resource/Statement URI and transformation grammar version, and route the message according to the configured retry/quarantine policy.
+
+## 6.4 Messaging Pipeline {#6.4-messaging-pipeline}
+
+The logical endpoint flow is bidirectional between the Orchestrator and each layer:
+
+```
+Datasource Adapter
+    -- Base Model RDF/XML Statements -->
+Augmentation Orchestrator / Base Model Repository
+    <--> Aggregation Agent
+         Base Model RDF/XML input / unfolded Base Model RDF/XML result
+    <--> Alignment Agent
+         Base Model RDF/XML input / unfolded Base Model RDF/XML result
+    <--> Activation Agent
+         Base Model RDF/XML input / unfolded Base Model RDF/XML result
+Augmentation Orchestrator / Base Model Repository
+    -- accepted snapshots/deltas --> API Endpoints and datasource subscribers
+```
+
+The three bidirectional exchanges are independently routed according to subscriptions and declared dependencies. Aggregation outputs commonly provide input to Alignment, and Alignment outputs commonly provide input to Activation, but this dependency ordering is realized through Orchestrator publication rather than direct peer-to-peer message authority.
+
+The arrows represent logical publications, not necessarily synchronous request/response calls. A correlation ID connects the input message, layer processing, and returned result. The Orchestrator applies the layer's returned delta, advances the Base Model version, and republishes the accepted change to dependent subscribers. A layer MUST NOT assume that its output is accepted merely because the message was delivered to the Orchestrator.
+
+Datasource and APIEndpoint adapters are IO boundaries (State / IO Monad). They exchange RDF/XML Base Model messages with the Orchestrator; transformations to or from a datasource's native format remain the responsibility of the relevant adapter and are distinct from the layer-specific Base Model/domain-view grammar transformations.
+
+### 6.4.1 Base Model Messages Format Representation {#6.4.1-base-model-messages-format-representation}
+
+All messages carrying Base Model entities, Statements, snapshots, or deltas MUST use RDF/XML as the standard interchange format. The payload MUST represent fully reified Base Model CSPO Statements, defined by the Base Model RDF Schema / ontology. The message envelope MUST also be RDF/XML and MUST refer to payload Statement URIs. RDF/XML is the common serialization mechanism for the Base Model and layer views; each layer's grammar determines the meaning of its view.
+
+Each layer MUST provide versioned import and projection productions:
+
+| Layer | Fold (input → typed domain view) | Unfold (accepted view → Base Model) |
+| :---- | :---- | :---- |
+| Aggregation | Base Model CSPO Statements → Class / Instance / Attribute / Value | Aggregation hierarchical Statements → Base Model CSPO Statements |
+| Alignment | Base Model and Aggregation Statements → Dimension / Fact / Axis / Value | Alignment hierarchical Statements → Base Model CSPO Statements |
+| Activation | Base Model and Alignment Statements → Interaction / Context / Role / Actor | Activation hierarchical Statements → Base Model CSPO Statements |
+
+The import/projection grammar and its mapping metadata MUST declare accepted Base Model schema versions, source and target layer ontology versions, transformation direction, parameters, and stable version/checksum identifiers. A layer MUST select productions compatible with the message and MUST reject, quarantine, or explicitly migrate unsupported versions rather than silently applying a best-effort transformation.
+
+Fold MUST parse Base Model reified Statements and Occurrences through the layer's import productions. Merge operates on the resulting typed layer model using the layer's upper grammar. Unfold MUST apply projection productions only to accepted merged results and emit a Base Model RDF/XML delta for Orchestrator validation. The transformations MUST preserve all declared round-trip invariant fields, including Resource and Statement URIs, Occurrence-to-player and Occurrence-to-role links, CSPO position, Context, source identity, source Statement references, assertion/derivation status, and applicable temporal/version metadata.
+
+If a view cannot be losslessly projected to the Base Model, the transformation MUST expose the loss or unmapped construct explicitly; it MUST NOT discard it or present a lossy projection as a faithful inverse. Grammar transformations do not decide identity equivalence, behavioral authorization, or whether a candidate is accepted. Those decisions remain with the SGE, layer upper grammar, and governance policies. The Orchestrator validates and commits the resulting delta.
+
+# 7\. Functional Merge Components Approaches {#7.-functional-merge-components-approaches}
+
+The layer Merge operation composes the SGE, FCA, CPPE, and ML components as complementary functional services. They operate over the same immutable, provenance-preserving layer object model. No component independently owns or silently commits a semantic merge.
+
+## 7.1 Semantic Grammar Engine component-driven functional merge {#7.1-semantic-grammar-engine-component-driven-functional-merge}
+
+The SGE owns the layer grammar lifecycle and the semantic acceptance path. It performs hierarchical Statement parsing, Type Definition Statement induction, Kind retrieval/resolution, recognition, unification, bounded generation, validation, and projection back to the Base Model.
+
+### 7.1.1 Inputs and outputs {#7.1.1-inputs-and-outputs}
+
+Inputs include the parsed `ObjectModel_L` snapshot/delta stream; hierarchical Statements and ContextKinds; active upper grammar and grammar version; candidate Kinds and productions; FCA / CPPE / ML evidence; constraints, generation bounds, policies, and provenance.
+
+Outputs include parsed structures and recognition results; induced candidate productions; resolved or unresolved Kinds; generated hierarchical candidate Statements; validated layer updates; projection-ready Base Model deltas; and derivation, validation, conflict, and provenance records.
+
+## 7.2 FCA component-driven functional merge {#7.2-fca-component-driven-functional-merge}
+
+FCA constructs incidence contexts from Resource and Occurrence evidence and discovers shared attributes, formal concepts, candidate Kinds, and schema relationships. It supports Aggregation type/state discovery and Alignment schema correspondence. The result is evidence for SGE induction or recognition, not an independent assertion of identity or business meaning.
+
+### 7.2.1 Inputs and outputs {#7.2.1-inputs-and-outputs}
+
+Inputs include selected Subjects, Predicates, Objects, Occurrences, Kind role signatures, hierarchical membership, and the selected FCA perspective. Outputs include incidence relations, extents/intents, concept lattices, candidate generalizations/specializations, attribute implications, and provenance back to source Statements. The SGE maps accepted concepts to Kind or production Statements under the applicable grammar.
+
+## 7.3 CPPE component-driven functional merge {#7.3-cppe-component-driven-functional-merge}
+
+CPPE assigns deterministic prime identifiers to Resources and calculates contextual signatures for selected Occurrences and hierarchical structures. It is an index and candidate-selection mechanism for containment checks, commonality, contextual similarity, and role/axis comparison. It does not prove semantic equivalence, causation, or correctness.
+
+### 7.3.1 Inputs and outputs {#7.3.1-inputs-and-outputs}
+
+Inputs include stable Resource URIs, Registry/Index prime identifiers, Occurrence role Kinds, Context Statements, hierarchy ContextKinds, and optional FCA incidence projections. Outputs include prime-ID assignments, cached contextual embeddings, candidate containment/intersection results, and comparison evidence. The output MUST be explainable by references to the underlying hierarchical Statements and MUST be validated by the SGE before it affects accepted model state.
+
+## 7.4 ML component-driven functional merge {#7.4-ml-component-driven-functional-merge}
+
+ML estimates classifications, correspondences, and state-flow outcomes from graph-derived features. It complements deterministic grammar, FCA, and CPPE evidence; it does not replace those mechanisms or make inferred results authoritative.
+
+### 7.4.1 Inputs and outputs {#7.4.1-inputs-and-outputs}
+
+Inputs include CSPO role Kinds, Resource / Occurrence features, hierarchical ContextKinds and parent links, Kind and state history, dimensional facts and axes, FCA concepts, CPPE signatures, and labelled outcomes where available. Outputs include predicted class/state labels, cluster membership, correspondence scores, regression estimates, confidence/calibration metadata, and model/version provenance. Predictions are retained as candidates until SGE grammar constraints and layer policies accept or reject them.
+
+## 7.5 Layer/component collaboration {#7.5-layer-component-collaboration}
+
+| Layer | SGE responsibility | FCA contribution | CPPE contribution | ML contribution |
+| :---- | :---- | :---- | :---- | :---- |
+| **Aggregation** | Induce and recognize Kind / production definitions; type and state resolution. | Discover common player, attribute, and value structures. | Assign Resource PrimeIDs; index occurrence and Kind contexts. | Classification of Resources, Kinds, types, and states. |
+| **Alignment** | Recognize dimensions, facts, mappings, axes, and hierarchy. | Identify shared concepts and candidate schema matches. | Compare contextual and relational signatures. | Cluster matching entities/schemas and dimensional order groups. |
+| **Activation** | Generate candidate behavior, role, interaction, and state-flow Statements. | Supply formal role/concept patterns. | Filter contextual behavior and transition candidates. | Regress likely n-ary role relationships and state-flow outcomes. |
+
+Across all layers, Apply selects work, Fold parses through import productions, Merge composes the component evidence with the layer upper grammar, and Unfold projects accepted results through Base Model productions. Each component operates on the same identity-preserving graph evidence; no component may silently mutate source assertions.
+
+# 8\. Datasources {#8.-datasources}
+
+## 8.1 Datasource adapters {#8.1-datasource-adapters}
+
+Special kind of Augmentation Pipeline Layer (publishes / subscribes).
+
+Raw RDF CSPO URIs Quad Statement Messages Endpoint. Configured to produce configured datasource data and to consume updated Statements synchronizing state.
+
+Adapters ingest graph exports or query endpoints from source applications. They SHOULD support RDF triples/quads, SPARQL endpoints, and other formats through transformation into the Base Model.
+
+Each adapter MUST preserve source identifiers, source context, timestamps/version information where available, and provenance. Write-back is optional and separately governed.
+
+Example Datasource Adapters backend implementations:  
+R2RML / RML  
+D2RQ  
+Apache Any23  
+Apache UIMA
+
+### 8.1.1 State / IO Functional Monadic Approach {#8.1.1-state-io-functional-monadic-approach}
+
+Datasource reads, writes, polling, event subscriptions, format conversion, and optional write-back MUST be explicit IO effects. The adapter SHOULD expose pure functions that normalize source records into Base Model Resources, Occurrences, and Statements, plus explicit commands for permitted write-back. Adapter state, checkpoints, source versions, and failure outcomes are retained for replay. A source-system update is never implied by an inferred or unfolded Statement; write-back requires an authorized policy and a source-specific transaction boundary.
+
+# 9\. Unified API facade and agent integration {#9.-unified-api-facade-and-agent-integration}
+
+## 9.1 Dynamic Contexts and Interactions API {#9.1-dynamic-contexts-and-interactions-api}
+
+The facade exposes discoverable resource representations and executable interaction endpoints over activated semantic Statements.
+
+It SHOULD provide:
+
+- resource lookup and representation;  
+- navigation links and related-resource traversal;  
+- context discovery;  
+- role and actor discovery;  
+- interaction discovery and invocation;  
+- state and transition inspection;  
+- derivation/provenance inspection;  
+- grammar/Kind metadata where authorized.
+
+The source proposal describes a HAL-like, REST-discoverable, representational/conversational state-transfer interface. The precise endpoint schema, authentication model, and wire protocol remain implementation decisions and MUST be specified before deployment.
+
+## 9.2 Resource representation and navigational state {#9.2-resource-representation-and-navigational-state}
+
+Resource views expose the integrated semantic state and navigation affordances. Interaction endpoints expose available operations and their required input/context. Responses SHOULD include links to relevant Contexts, Interactions, Roles, Actors, and related Resources.
+
+## 9.3 MCP binding {#9.3-mcp-binding}
+
+The framework MAY expose discovered Resources, alignment tools, grammar inspection, and executable DCI interactions through Model Context Protocol (MCP) servers. Tool descriptions MUST communicate input requirements, side effects, authorization boundaries, and result semantics. External agents MUST NOT bypass Activation policies by invoking internal derivation functions directly.
+
+## 9.4 Distributed identity and endpoint discovery {#9.4-distributed-identity-and-endpoint-discovery}
+
+The framework MAY use W3C Decentralized Identifiers (DIDs) and DID Documents for cross-boundary identity and service endpoint discovery. DID resolution and endpoint trust policies MUST be explicit. DIDs complement, rather than replace, Resource identity and provenance.
+
+## 9.5 Dynamic API Endpoints {#9.5-dynamic-api-endpoints}
+
+Special kind of Augmentation Pipeline Layer (publishes / subscribes).
+
+Activation pipeline layer production messages I/O API Facade for rendering Dynamic API Endpoints. Execution Approach: State / Representational Resources Conversation IO.
+
+Render an interface / protocol of discoverable Contexts behavior (Use Cases) and Interactions instances (executions) API of the unified integrated datasources facade by means of Activation activated knowledge message statements.
+
+Develop this interface as a protocol for clients browsing available Contexts, instantiating Contexts Interactions into new Use Cases instances or browsing previous Use Cases Interactions in a conversational (browsing state) manner. Allow for binding produced results or navigation state back into Augmentation pipeline for further Augmentation, Contexts and Interactions inference.
+
+State / IO Monad functional approach for a DCI Contexts Interactions generic API interface consuming and producing Activation pipeline layer production messages. Messages fan in / fan out Augmentation pipeline for further execution and inference (merge, unfold, fold).
+
+Highlight how Activation pipeline layer production messages are rendered as API schema, instances and inferences and how user interactions with this rendered interface modifies or produces new knowledge statements accordingly and how the Dynamic Endpoints communicate with Activation pipeline layer via a State / IO Monad approach for input / output / materialization of Activation production messages.
+
+—
+
+The "Dynamic API Endpoints" section of the document must outline how a generic API Facade could expose Activation layer Contexts, Roles, Interactions and Actors workflows (Use Cases, Use Case Instances) that can be browsed and executed by the API Resources rendered representations navigation means.
+
+API Facade endpoints produced and consumed API Resources rendered representations (REST) conveys all the navigational “state” of a “session” (State Monad). These representations are built from and rendered to the Activation layer Context production Statements: (DCIContextCK, RoleSK, ActorPK, InteractionOK). Leverage an State Monad pattern for navigational context and Augmentation pipeline state and an IO Monad for Activation layer Context production Statements transforms into API Endpoints rendered resources representations.
+
+The API endpoints receive and produce API Representations rendered resources. They receive an API Representation rendered resource, transforms it into Activation layer Context production Statements, performs Activation (fans in / fans out all the Augmentation pipeline layers for inference) and renders back the updated Activation layer knowledge into API Representations rendered resources format.
+
+This will be the “state” flowing across the rendered API endpoints resource representations and the backend Activation Layer message format in which API endpoints interactions resource representations are transformed back and forth (IO Monad). The initiating message (Resource) from a session could be the selection of a top level Context (Use Case). The client retrieves, inspects and posts back this representation and the response could be a list of the Use Case instances (Interactions) and a “New Interaction…” placeholder Resource. Then follow the same pattern for the other resource types: post a representation and obtain a list of available resources (parent, child, placeholder) for this resource type.
+
+The "Generic Dynamic API Endpoints Browser / Designer" must outline
+
+POST /contexts  
+POST /contexts/{context}  
+POST /contexts/{context}/interactions  
+POST /contexts/{context}/interactions/{interaction}  
+POST /resources/{resource}
+
+### 9.5.1 Resource Representation and Navigational State {#9.5.1-resource-representation-and-navigational-state}
+
+A rendered API Resource SHOULD carry its stable URI, representation version, current navigation Context, available child/related Resources, applicable Interactions, and links to provenance. The navigation state is explicit session state, not an implicit mutation of the Base Model. Submitting a representation creates a new Activation input event that is validated and processed by the pipeline.
+
+### 9.5.2 State / IO Functional Monadic Approach {#9.5.2-state-io-functional-monadic-approach}
+
+API representation parsing and rendering SHOULD be pure transformations. Session/navigation state is carried explicitly; network calls, authorization, Activation message publication, and repository operations remain IO effects. The API MUST return the processing status and correlation identifier and MUST distinguish a candidate Interaction from an accepted or executed Interaction.
+
+## 9.6 Dynamic API Endpoints Dynamic Frontend {#9.6-dynamic-api-endpoints-dynamic-frontend}
+
+A dynamic frontend should be provided that leverages Dynamic API Endpoints REST / HAL / Conversational dynamic natures of the APIs protocols and render a functional user interface for an user facing Activation Contexts discovery and navigation and Activation Contexts Interactions navigation and instantiation of current / previous executions.
+
+# 10\. Semantic Grammar Engine {#10.-semantic-grammar-engine}
+
+## 10.1 Purpose and scope {#10.1-purpose-and-scope}
+
+The **Semantic Grammar Engine (SGE)** is the shared semantic grammar, recognition, resolution, induction, and derivation capability of the Unified Model. It interprets RDF CSPO Statement occurrences as graph-structured semantic patterns, learns reusable productions from observed structures, resolves recognized structures through Kinds, and derives bounded candidate structures under explicit grammar, context, and policy constraints.
+
+The SGE is an evolving semantic system rather than a one-time grammar compiler. It uses the Base Model as its identity and occurrence foundation and applies versioned, layer-specific upper grammars to the semantic responsibilities of Aggregation, Alignment, and Activation. It preserves the distinction between observed assertions, inferred patterns, generated hypotheses, validated derivations, and committed effects.
+
+## 10.2 Semantic grammar model {#10.2-semantic-grammar-model}
+
+A semantic grammar is a versioned collection of hierarchical Type Definition Statements, Kind declarations, terminal Resources, constraints, attribute-resolution rules, and provenance. The left-hand Kind of a production is its nonterminal; the hierarchical Type Definition Statements whose Context position directly references its Kind Declaration Statement describe the permitted right-hand pattern. Kind Resources in the right-hand positions are nonterminals; ordinary Resource players are terminals or fixed values.
+
+A production definition and its recognized or generated occurrence MUST remain distinct. The production records its Kind declaration, ContextKind hierarchy, canonical Statement pattern, constraints, resolution rules, grammar version, and status. A production occurrence records the matched or generated Statements, resolved Kinds, alternatives, validation result, and provenance.
+
+For example, a `DeveloperWorksOnProject` production may be represented as:
+
+```text
+DeveloperWorksOnProjectProduction:
+  Context = DeveloperWorksOnProjectDeclaration
+  ContextRole = KindDefinitionContextKind
+  SubjectOccurrence(player=DeveloperSubjectKind, role=SubjectKind)
+  PredicateOccurrence(player=:worksOn, role=PredicateKind)
+  ObjectOccurrence(player=ProjectObjectKind, role=ObjectKind)
+
+AliceWorksOnOrionInstance:
+  Context = ProjectContextStatement
+  ContextRole = ContainmentContextKind
+  SubjectOccurrence(player=:Alice, role=DeveloperSubjectKind)
+  PredicateOccurrence(player=:worksOn, role=PredicateKind)
+  ObjectOccurrence(player=:Orion, role=ProjectObjectKind)
+```
+
+The first is a Type Definition Statement because its Occurrence players include Kind Resources; the second is an Instance Definition Statement because its players are instance Resources. Recognition checks the instance against the production while retaining both hierarchical parent links and source evidence.
+
+The grammar is graph-oriented. It may draw on formal-language, attributed, typed-graph, graph-transformation, constraint-based, and description-logic approaches, together with unification and grammar induction. These are compatible foundations; this specification does not mandate one parsing algorithm or implementation technology.
+
+## 10.3 Kinds, productions, and semantic resolution {#10.3-kinds-productions-and-semantic-resolution}
+
+### 10.3.1 Kinds as nonterminals and resolvers {#10.3.1-kinds-as-nonterminals-and-resolvers}
+
+A **Kind** has two inseparable roles:
+
+1. **Grammatical role:** it identifies a semantic category that can act as a nonterminal and be expanded into hierarchical Statement structures.  
+2. **Functional role:** it resolves a recognized structure into a semantic entity, role, relation, context, or other functional interpretation through associated attributes, constraints, and contextual relationships.
+
+Kinds are retrieved from Base Model Resource Occurrences rather than assumed to exist only in a separately maintained parser symbol table. Candidate discovery may use explicit Kind references, occurrence relationships, Kind-defining Statements, type hierarchies, contextual relationships, production participation, and previously validated resolutions.
+
+Kind retrieval and Kind resolution are separate operations. Retrieval returns possible Kinds; resolution evaluates their applicability to the structure, grammar, and Context. A Kind index may be maintained as a derived performance projection of the Base Model.
+
+A structure may have multiple candidate Kind resolutions. The SGE MUST preserve ambiguity, partial resolution, context-dependent interpretations, unresolved candidates, and conflicts until an applicable resolution policy and sufficient evidence determine the outcome. It MUST NOT select an arbitrary definitive Kind.
+
+### 10.3.2 Productions as semantic objects {#10.3.2-productions-as-semantic-objects}
+
+A production is a first-class hierarchical Type Definition Statement. Its Context position points to the Kind Declaration Statement for the left-hand Kind; its Subject, Predicate, and Object Occurrences describe the right-hand pattern. The referenced Kind Resources are nonterminals and ordinary Resource players are terminals or fixed values. The ContextRole identifies the grammar-definition relationship, while the Context position directly references the declaration Statement.
+
+For example:
+
+```text
+SubjectKindStatement:
+  Context = PersonKindDeclarationStatement
+  ContextRole = KindDefinitionContextKind
+  SubjectOccurrence(player=PersonSubjectKind, role=SubjectKind)
+  PredicateOccurrence(player=NamePredicateKind, role=PredicateKind)
+  ObjectOccurrence(player=TextObjectKind, role=ObjectKind)
+
+AliceNameInstanceStatement:
+  Context = AliceDescriptionStatement
+  ContextRole = ContainmentContextKind
+  SubjectOccurrence(player=:Alice, role=PersonSubjectKind)
+  PredicateOccurrence(player=:name, role=NamePredicateKind)
+  ObjectOccurrence(player=:AliceNameLiteral, role=TextObjectKind)
+```
+
+A production occurrence MUST identify the production definition and grammar version that recognized or generated it, together with matched Statements, Kind resolution, alternatives considered, validation outcome, and provenance. Optionality, repetition, cardinality, and partial recognition are expressed through hierarchical members, attributes, and constraints. An alternative canonical pattern requires a distinct production identity or an explicitly versioned grammar change.
+
+### 10.3.3 Polymorphism and progressive completeness {#10.3.3-polymorphism-and-progressive-completeness}
+
+A Kind may resolve multiple productions that represent different structural completeness levels or context-dependent alternatives. The parser may recognize partial structures and progressively enrich their interpretation as additional Statements become available. The applicable production and resolution status MUST make completeness explicit; partial recognition does not automatically imply invalidity.
+
+## 10.4 Statement foundation and self-description {#10.4-statement-foundation-and-self-description}
+
+### 10.4.1 CSPO graph model {#10.4.1-cspo-graph-model}
+
+A primitive assertion is a reified CSPO Statement with four distinct Occurrence positions. For ordinary Resource-backed positions, each Occurrence identifies its player Resource:
+
+```text
+Statement:
+  ContextOccurrence(player=ContextResource, role=ContextKind)
+  SubjectOccurrence(player=SubjectResource, role=SubjectKind)
+  PredicateOccurrence(player=PredicateResource, role=PredicateKind)
+  ObjectOccurrence(player=ObjectResource, role=ObjectKind)
+```
+
+Each ordinary Resource-backed Occurrence retains its player Resource, positional role Kind, and occurrence Context. A Statement-valued hierarchical Context is referenced directly because Statement extends Occurrence; no player-field indirection is involved. A corpus of such Statements supplies evidence of recurring positional categories, datatype patterns, Context constraints, co-occurrence, containment, dependency, and recursive composition.
+
+These regularities are candidate grammatical evidence, not automatically universal rules. Their scope, support, provenance, and validation status MUST be retained. A graph pattern does not imply an ordering unless ordering is explicitly represented by hierarchical Statements or constraints.
+
+### 10.4.2 Grammar represented in the semantic model {#10.4.2-grammar-represented-in-the-semantic-model}
+
+Grammar symbols, Kinds, production definitions, hierarchical members, constraints, derivations, parsing results, and validation outcomes are represented as semantic resources and reified Statement occurrences in the same Base Model environment that the SGE interprets. This makes the grammar self-describing without conflating grammar schema with runtime domain data.
+
+A production-member relationship is itself a hierarchical Statement:
+
+```text
+ProductionMemberStatement:
+  Context = ProductionDeclarationStatement
+  ContextRole = CompositionContextKind
+  SubjectOccurrence(player=ProductionLHSKind, role=GrammarSymbolSubjectKind)
+  PredicateOccurrence(player=:hasRHSMember,
+                      role=ProductionMemberPredicateKind)
+  ObjectOccurrence(player=ProductionRHSKind,
+                   role=GrammarSymbolObjectKind)
+```
+
+The Subject and Object players identify Kind Resources; the Occurrences that reference them remain distinct from those Resources. The Context position directly references the production declaration Statement, and the ContextRole describes the membership relationship. Resource and Occurrence identities, positional roles, and provenance MUST be preserved; implementations MUST NOT collapse a Kind or Statement Resource into its player Resource or replace Base Model identities with layer-local identifiers.
+
+Grammar-definition Statements, runtime production occurrences, and generated candidates remain distinguishable through grammar scope, status, and provenance.
+
+## 10.5 Levels of grammatical inference {#10.5-levels-of-grammatical-inference}
+
+The SGE distinguishes five levels of inference. They describe increasing semantic scope and are not a mandatory sequential pipeline:
+
+1. **Quad-level grammar:** valid or recurring component configurations within an individual CSPO Statement, including component categories, datatype restrictions, Context constraints, and positional compatibility.  
+2. **Statement-pattern grammar:** recurring combinations of Statements, such as entity descriptions, relationships, classifications, and ownership structures.  
+3. **Structural grammar:** nested and recursive compositions, dependencies, cardinalities, optional or required components, and ordering where ordering is semantically defined.  
+4. **Semantic grammar:** mappings from recognized structures to semantic roles, relations, events, creations, assignments, associations, or state transitions. A frequent structural pattern alone does not establish its semantic interpretation.  
+5. **Generative grammar:** productions and constraints used to propose structures that need not have previously occurred. Generated structures remain candidates until validated.
+
+The terminal/nonterminal distinction is relative to the grammar level: an atomic Statement may be terminal at one level and a composite structure may function as a nonterminal at another.
+
+## 10.6 Descriptive grammar and generative grammar {#10.6-descriptive-grammar-and-generative-grammar}
+
+### 10.6.1 Descriptive grammar {#10.6.1-descriptive-grammar}
+
+The descriptive grammar records structures directly observed or inferred from Statement occurrences. It captures recurring patterns and the evidence supporting generalizations. Each production MUST carry an epistemic status, including distinctions such as `observed`, `inferred`, `hypothesized`, and `validated`.
+
+Induced productions MUST retain their supporting occurrences, provenance, confidence or evidence assessment, scope, and status. An inferred pattern does not establish that every instance must contain all observed components, nor that graph members have an ordering that the source does not express.
+
+### 10.6.2 Generative grammar {#10.6.2-generative-grammar}
+
+The generative grammar uses permitted productions to derive possible Statement structures and hierarchical compositions. Generation is a proposal mechanism: a generated structure is not an observed fact, and its existence as a derivation does not establish that its represented event or state has occurred.
+
+Generation MUST be governed by the selected layer's domain-model view and upper grammar, applicable Context and ContextKind, candidate Kind resolutions, functional constraints, evidence requirements, and generation policy. A production valid in one layer is not automatically valid in another.
+
+Generation MUST be bounded. Relevant bounds include grammar version and production status, layer and domain scope, structural depth and cardinality, recursion and cycle detection, Contextual and dimensional constraints, evidence requirements, alternative branches, derivation steps, and computational resources. Reaching a bound MUST be reported as a bounded or incomplete result, not as proof that no further derivation exists.
+
+Generated candidates MUST be evaluated against the applicable grammar and semantic constraints. Only candidates satisfying the relevant validation and materialization policy may be materialized as derived Statements. They MUST remain distinguishable from asserted or observed Statements and MUST NOT silently change authoritative state.
+
+## 10.7 Grammar induction and repository lifecycle {#10.7-grammar-induction-and-repository-lifecycle}
+
+### 10.7.1 Induction evidence {#10.7.1-induction-evidence}
+
+Induction draws on Base Model Resource Occurrences, observed CSPO Statements, recurring hierarchical structures, Kind and type/state hierarchies, folded domain-view schemas, ontology axioms, dimensional structures, formal concept analysis (FCA), contextual pattern evidence (CPPE), validated derivations, and behavior definitions or histories.
+
+### 10.7.2 Induction process {#10.7.2-induction-process}
+
+The iterative induction process:
+
+1. observes Statement occurrences and relevant model snapshots;  
+2. extracts component types, predicate-object relationships, Context associations, datatype and cardinality features, co-occurrence, dependencies, containment, and recursive references;  
+3. discovers recurring patterns through graph/subgraph discovery, similarity analysis, clustering, co-occurrence, and semantic configuration analysis;  
+4. retrieves candidate Kinds and identifies terminals, nonterminals, production boundaries, and hierarchical members;  
+5. infers attributes, cardinalities, constraints, contextual conditions, and recursive rules;  
+6. generalizes patterns into candidate productions;  
+7. validates structural consistency, semantic compatibility, ambiguity, evidence, and policy conditions; and  
+8. registers accepted candidates in the versioned grammar repository.
+
+Induction is distinct from grammar execution. Parsing results, anomalies, generated candidates, and new observations feed back into evaluation and subsequent induction. New evidence may support, refine, qualify, or conflict with existing productions.
+
+### 10.7.3 Candidate production operations {#10.7.3-candidate-production-operations}
+
+Candidate productions may be proposed through composition, generalization, specialization, substitution, recursion, unification, and abduction of missing structures. Candidate scoring may consider occurrence frequency, structural consistency, semantic compatibility, and validation against existing knowledge. Any scoring method, calibration, and weights remain configuration choices and MUST be recorded when used; a score alone is not proof of equivalence or validity.
+
+### 10.7.4 Grammar repository and evolution {#10.7.4-grammar-repository-and-evolution}
+
+The repository stores grammar symbols, productions, constraints, layer scope, versions, evidence, status, and provenance. The evolution lifecycle comprises observation, analysis, induction, registration, application, evaluation, revision, and versioning.
+
+Grammar evolution MUST support conflicting-production detection, compatibility analysis, deprecation and supersession, dependency tracking, selective invalidation and recomputation, revalidation, backward-compatible parsing where feasible, and rollback to prior versions. Prior production occurrences and derivations retain the grammar version that recognized or generated them. Policies for promotion, deprecation, conflict resolution, and compatibility are explicit governance concerns.
+
+## 10.8 Parsing, interpretation, and validation {#10.8-parsing-interpretation-and-validation}
+
+### 10.8.1 Recognition and derivation are separate {#10.8.1-recognition-and-derivation-are-separate}
+
+Recognition determines whether an input Statement or Statement collection matches a production under its constraints. Semantic derivation interprets the match through Kind resolution, attributes, Context, and functional rules. A recognized structure may still be incomplete, ambiguous, conflicting, invalid under a particular grammar version, or contextually inadmissible.
+
+### 10.8.2 Dynamic graph parsing {#10.8.2-dynamic-graph-parsing}
+
+The parser operates incrementally over Statement or event streams. It constructs and maintains hierarchical parse structures and parse alternatives, and supports partial and complete recognition. A conceptual processing cycle is:
+
+1. ingest a source or derived Statement event;  
+2. resolve source, Context, and processing layer;  
+3. update hierarchy, containment, ordering, and dependency structures;  
+4. retrieve relevant Resource Occurrences and candidate Kinds;  
+5. bound candidate productions by Context, Kind hierarchy, axes, signatures, and structural limits;  
+6. incrementally recognize and extend parse candidates;  
+7. unify compatible structures and bindings;  
+8. evaluate attributes, evidence, and constraints;  
+9. classify results as valid, partial, ambiguous, conflicting, rejected, or novel;  
+10. perform permitted Kind resolution and semantic derivation; and  
+11. emit parse results, derived candidates, immutable deltas, and dependency updates.
+
+A Statement may participate in more than one valid structure. The parser MUST preserve alternative derivations until the applicable resolution policy determines whether to accept, reject, or leave them unresolved.
+
+### 10.8.3 Anomalies and grammar mismatch {#10.8.3-anomalies-and-grammar-mismatch}
+
+An occurrence not explained by the current productions may be invalid under the selected grammar, represent a previously unmodeled datatype or structural variant, evidence a new production, or support an alternative interpretation. A mismatch MUST NOT automatically be treated as proof of invalidity in the wider Unified Model. Results distinguish nonconformance with a particular grammar version from general semantic invalidity.
+
+## 10.9 Layer-specific upper grammars {#10.9-layer-specific-upper-grammars}
+
+The SGE provides shared recognition, Kind retrieval and resolution, production matching, unification, constraint evaluation, provenance, and derivation. Each augmentation layer supplies its own domain-view schema, root-Kind registry, upper grammar, Context, and policies. Grammar scope and root Kind identity are URI- and version-based; matching local names do not make layer Kinds interchangeable.
+
+The specified layer profiles use the following root-Kind productions. Every signature is in **Context, Subject, Predicate, Object** order:
+
+| Layer | Production root Kind | Canonical CSPO signature |
+| :---- | :---- | :---- |
+| Aggregation | Class | `(Class, Instance, Attribute, Value)` |
+| Aggregation | Instance | `(Instance, Class, Attribute, Value)` |
+| Aggregation | Attribute | `(Attribute, Value, Class, Instance)` |
+| Aggregation | Value | `(Value, Class, Instance, Attribute)` |
+| Alignment | Dimension | `(Dimension, Fact, Axis, Value)` |
+| Alignment | Fact | `(Fact, Dimension, Axis, Value)` |
+| Alignment | Axis | `(Axis, Value, Dimension, Fact)` |
+| Alignment | Value | `(Value, Dimension, Fact, Axis)` |
+| Activation | Interaction | `(Interaction, Context, Role, Actor)` |
+| Activation | Context | `(Context, Interaction, Role, Actor)` |
+| Activation | Role | `(Role, Actor, Interaction, Context)` |
+| Activation | Actor | `(Actor, Interaction, Context, Role)` |
+
+Each root Kind has its own layer-scoped meaning. For example, the Alignment `Value` Kind is not assumed to be the Aggregation `Value` Kind merely because their names match. The Activation layer's semantic `Context` is distinct from the primitive Base Model Context CSPO position. Layer-specific tuple definitions preserve their exact positional meanings.
+
+### 10.9.1 Aggregation {#10.9.1-aggregation}
+
+The Aggregation upper grammar supports Kind aggregation and the composition of Statements and Resource Occurrences into groupings, hierarchies, and higher-level semantic objects. Its domain-view root Kinds are Class, Instance, Attribute, and Value. The SGE induction activity operates primarily here: it uses observed Instance Definition Statements and Kind Occurrences to infer Kind Declarations and hierarchical Type Definition Statements. Kind aggregation then groups compatible players, attributes, and values into candidate type and state Kinds; FCA and ML may contribute evidence, while the SGE validates the resulting productions.
+
+### 10.9.2 Alignment {#10.9.2-alignment}
+
+The Alignment upper grammar supports ontology matching, semantic and dimensional alignment, correspondence discovery, and translation between domain models. SGE recognition / parsing operates primarily here: it parses the Base Model object graph against induced productions, resolves Kinds, and recognizes hierarchical Dimensions, Facts, Axes, and Values. Kinds and productions are aligned against the Alignment view, with FCA, CPPE, and ML supplying candidate correspondence evidence. Matching is recursive and structural, not merely lexical. It compares Kind identity and labels, production hierarchies, relationships, datatype/cardinality/Context constraints, functional resolution, instance evidence, ontology axioms, and explicit mappings.
+
+Alignment outcomes distinguish equivalence, compatibility, subsumption, specialization, generalization, partial correspondence, contextual correspondence, translation without strict equivalence, unresolved ambiguity, and incompatibility. Similarity scores rank candidates but do not establish equivalence. Translation is separate from matching, preserves source identity and provenance, records lossy or partial mappings, and validates the result against the target grammar. An alignment MUST NOT silently assert that differently identified Resources are identical.
+
+### 10.9.3 Activation {#10.9.3-activation}
+
+The Activation upper grammar supports behavior definitions, interaction recognition, behavior invocations, and state-transition derivation. SGE generation operates primarily here: it emits bounded candidate hierarchical Statements that may match one or more Kind productions, together with their Contexts, role relationships, and state-flow structures. Generated Statements remain candidates until grammar recognition, semantic validation, and activation policy accept them. A behavior definition is a semantic production with an input schema, preconditions, transformation, output schema, postconditions, execution Context, and declared effects. A behavior definition is distinct from its invocation, execution, and state-transition materialization.
+
+A transition identifies its prior state, triggering event or behavior occurrence, resulting state, affected Resources and Occurrences, Context and Role, precondition and postcondition evaluations, and provenance. Materialization preserves the historical event and before/after state; it does not erase original source assertions.
+
+The Activation model distinguishes asserted, observed, intended or possible, executed, derived, hypothetical, and committed state or transition results. Recognition is not execution; execution is not necessarily successful commitment. Authorization and side-effect permissions are evaluated separately. Behavioral transformations may use typed attributed graph-rewrite semantics, with explicit preserved, created, removed, and superseded structures, precondition validation, postcondition validation, and an auditable transition record.
+
+## 10.10 Semantic derivation and transformation {#10.10-semantic-derivation-and-transformation}
+
+The **Semantic Derivation Engine (SDE)** is the shared operational derivation capability built on the SGE. It is a logical subsystem and processing contract, not a second grammar repository or a replacement for the SGE.
+
+The SGE supplies versioned grammars and productions, induction, hierarchical recognition, parsing, and functional Kind resolution. The SDE composes these capabilities through:
+
+- recognition and resolution;  
+- structural, attribute, relationship, and semantic unification;  
+- generalization and specialization;  
+- validated translation between semantic models;  
+- explicit Statement or graph rewriting;  
+- materialization of accepted derived Statements, transitions, and semantic deltas; and  
+- validation of grammatical, structural, contextual, dimensional, functional, and policy constraints.
+
+Semantic transformations may be representational, behavioral/state-changing, or inferential. They may share recognition and constraint services but MUST preserve distinct purposes and output classifications. Representational translation does not itself change represented real-world state; behavioral transition derivation may do so only under its execution and commitment policies. Recognition or unification MUST NOT implicitly persist data or perform external side effects.
+
+The principal application capabilities are the Semantic Ontology Alignment Engine (SOAE), which uses shared recognition and derivation to establish and apply validated correspondences, and the Behavioral State Materialization Engine (BSME), which evaluates behavior productions and derives state transitions. They share semantic services but retain distinct validation objectives and effect boundaries.
+
+## 10.11 Parser object models and runtime contract {#10.11-parser-object-models-and-runtime-contract}
+
+The parser produces typed, immutable semantic object models; matching a Statement to a production alone is not a complete parse result. The object model is the graph-preserving semantic value consumed by subsequent derivation and merge operations.
+
+The runtime distinguishes:
+
+- **BaseModelObjectModel:** the primitive graph of Resources, Occurrences, Statements, Kinds, CSPO positional references, and provenance. It is decoded against the fixed Base Model primitive structural profile and has no Base Model root-Kind set.  
+- **Layer object models:** typed domain projections (`AggregationObjectModel`, `AlignmentObjectModel`, and `ActivationObjectModel`) parsed against their own compiled, versioned upper grammars and root-Kind registries.
+
+Grammar-definition Statements are first parsed as ordinary Base Model Statements and then interpreted as layer schema. They are not runtime domain instances. Conversely, primitive Base Model entities are not promoted into layer root Kinds unless the layer's own definitions explicitly declare that role.
+
+Object models MUST preserve stable Resource, Occurrence, Statement, and Kind identities; distinct Occurrences of a Resource; original CSPO positions and links; Context and explicit hierarchical/ordering relationships; layer and grammar scope; source Statement bindings; production and derivation references; evidence, confidence, validation and epistemic status; and partial, ambiguous, unresolved, or invalid results. Typed properties and navigation are projections over the source graph, not replacements for its identities or tuple positions. The graph may contain shared nodes, multiple parents on different axes, cycles where allowed, and partial structures; a tree view must not discard these properties.
+
+Published object-model snapshots are immutable. Updates produce new snapshots or explicit immutable deltas. Read and traversal operations are observational; validation reports findings without silently repairing or discarding evidence; persistence and publication remain outside the pure parser computation.
+
+The Base Model primitive parser and layer parsers use explicit functional processing contracts: parser state, evidence/diagnostics, and success or failure are returned as values. The parser core uses immutable inputs and outputs; external IO is handled by an effectful boundary. Newly generated or materially revised Statements MUST be parsed or validated at the representation level whose structural profile defines them before admission to that level's object model. Re-parsing is limited to the emitted delta and affected dependencies to avoid unbounded self-republication. Layer Merge operations consume parsed models or immutable object-model deltas, not repeated ad hoc decoding of raw RDF/XML.
+
+## 10.12 Provenance, reproducibility, and truth maintenance {#10.12-provenance-reproducibility-and-truth-maintenance}
+
+Every inferred, translated, generated, or materialized result is traceable through a first-class derivation record. As applicable, it identifies:
+
+- input Statement, Resource, and Occurrence identities and source lineage;  
+- grammar, production, layer, schema, and mapping versions;  
+- candidate and resolved Kinds and alternative interpretations;  
+- functional interpretation, attribute bindings, and constraints evaluated;  
+- evidence sources, algorithm/model versions, confidence or evidence scores;  
+- generated Statements, affected Resources, and output classification; and  
+- execution Context, identity, time, and status where applicable.
+
+Source assertions remain distinguishable from inferred, aligned, generated, translated, materialized, superseded, and invalidated Statements. Derived Statements reference the derivation and evidence on which they depend. Nondeterministic model-assisted steps record the model/version/configuration and outputs needed for audit, subject to data-retention policy.
+
+Given the same source snapshot, grammar version, mappings, policies, and deterministic configuration, a derivation SHOULD be reproducible. Dependency tracking MUST support identification of downstream results affected by retracted or modified evidence or grammar rules, followed by the applicable invalidation, recomputation, revalidation, or historical-retention policy.
+
+## 10.13 Core SGE responsibilities {#10.13-core-sge-responsibilities}
+
+The logical responsibilities of the SGE are:
+
+- **Grammar repository and version manager:** store symbols, productions, constraints, statuses, provenance, and versions.  
+- **Kind and Context resolution:** retrieve candidate Kinds and resolve structures in their applicable semantic Context.  
+- **Grammar inducer:** discover recurring patterns and infer candidate productions and constraints.  
+- **Dynamic parser:** incrementally recognize and interpret Statement graphs, maintaining partial and alternative parses.  
+- **Production generator:** propose bounded candidate structures and productions through composition and related operations.  
+- **Unification and attribute evaluation:** combine compatible structures and evaluate bindings and inherited/synthesized attributes.  
+- **Constraint validator:** assess structural, semantic, contextual, dimensional, empirical, and policy conformity.  
+- **Semantic derivation capability:** derive interpretations, correspondences, translations, rewrites, and state-transition candidates under the SDE contract.  
+- **Provenance and truth maintenance:** record derivation lineage and manage affected results.  
+- **Grammar evolution manager:** handle conflicts, compatibility, deprecation, invalidation, recomputation, and rollback.
+
+These are logical responsibilities and do not require separate executable services. FCA and CPPE may contribute structural generalization and contextual evaluation; graph-pattern mining, anti-unification, constraint solving, probabilistic grammar inference, and abductive reasoning are relevant techniques rather than mandated algorithms.
+
+## 10.14 Governing invariants {#10.14-governing-invariants}
+
+1. **One production, one canonical signature:** each Aggregation, Alignment, or Activation production has one canonical reified CSPO Statement type; alternative structures have separate production identities or an explicit grammar-version change.  
+2. **Kind is grammar and semantics:** Kinds serve as nonterminals and as functional resolution entities.  
+3. **Retrieval is not resolution:** candidate Kinds are discovered from Base Model occurrences and resolved only under grammar, Context, constraints, and policy.  
+4. **Preserve ambiguity and incompleteness:** partial or alternative parses are represented explicitly; arbitrary resolution is prohibited.  
+5. **Observed is not inferred; generated is not factual:** epistemic and lifecycle statuses remain distinct.  
+6. **Layer scope is binding:** each layer applies its own versioned upper grammar and root-Kind registry; productions do not transfer validity automatically across layers.  
+7. **Recognition is not derivation or execution:** semantic derivation, persistence, external effects, and commitment are separate controlled steps.  
+8. **Identity and provenance are preserved:** CSPO positions, Resource and Occurrence identities, evidence, derivation paths, and grammar versions remain traceable.  
+9. **Results are validated and bounded:** candidate generation is constrained; materialization requires the applicable validation policy.  
+10. **Grammar and derived models evolve explicitly:** versioning, dependency tracking, invalidation, recomputation, revalidation, and replay are supported.
+
+# 11\. Formal Concept Analysis (FCA) Component {#11.-formal-concept-analysis-fca-component}
+
+## 11.1 Purpose {#11.1-purpose}
+
+FCA is an inference technique for discovering shared attributes, formal concepts, Kinds, and relational schemas from observed Base Model structures. It operates over incidence relations derived from reified Statements.
+
+FCA is integrated into grammar induction and functional merge to discover common semantic structures and generalizations.
+
+FCA is a supporting inference mechanism, not an independent semantic authority.
+
+## 11.2 Complementary formal contexts {#11.2-complementary-formal-contexts}
+
+The model defines three complementary perspectives:
+
+| FCA context | FCA objects | FCA attributes | Interpretation |
+| :---- | :---- | :---- | :---- |
+| Subject-as-context | Statement Predicates | Statement Objects | Relationships and values associated with a Subject. |
+| Predicate-as-context | Statement Subjects | Statement Objects | Subject/object patterns associated with a Predicate. |
+| Object-as-context | Statement Subjects | Statement Predicates | Relationships through which an Object participates. |
+
+For a selected context, FCA computes formal concepts consisting of an extent and intent. These concepts can provide evidence for candidate Kinds or relational schema productions.
+
+## 11.3 Schema inference workflow {#11.3-schema-inference-workflow}
+
+1. Select a Resource or predicate/context perspective.  
+2. Construct the formal context from observed Statements.  
+3. Compute the concept lattice.  
+4. Identify extents/intents and recurring patterns;  
+5. map candidate concepts to Kinds or production structures;  
+6. validate against existing grammar constraints and source evidence;  
+7. materialize accepted schema/Kind Statements with provenance.
+
+For example, repeated `worksOn` Statements may support a candidate `DeveloperWorksOnProject` relational schema with Developer and Project domain/range Kinds. The candidate is not automatically authoritative; it must be validated and versioned.
+
+## 11.4 Incremental FCA and safeguards {#11.4-incremental-fca-and-safeguards}
+
+The implementation SHOULD support incremental lattice updates where practical. It MUST record the input snapshot and algorithm/version used.
+
+FCA identifies formal commonality; it does not independently establish identity, causality, business meaning, or authorization. FCA-derived concepts are evidence for semantic inference, not a substitute for validation.
+
+## 11.5 Formal context {#11.5-formal-context}
+
+An FCA formal context is a triple:
+
+\[
+K = (G, M, I)
+\]
+
+where:
+
+- \(G\) is the set of objects;
+- \(M\) is the set of attributes;
+- \(I\) is the incidence relation between objects and attributes.
+
+An incidence pair \((g,m)\in I\) records that object \(g\) exhibits attribute \(m\). In the Base Model, each incidence may be represented by a reified Statement linking the selected FCA object to the selected FCA attribute. Objects may include Resources, Resource Occurrences, Statements, hierarchical structures, and production occurrences. Attributes may include Kinds, ContextKinds, dimensions, hierarchical relationships, production participation, and semantic constraints.
+
+For example:
+
+```text
+AliceWorksOnIncidence:
+  ContextOccurrence(player=DeveloperProjectFCAContext,
+                    role=FCAContextKind)
+  SubjectOccurrence(player=:Alice, role=FCAObjectKind)
+  PredicateOccurrence(player=:hasAttribute, role=IncidencePredicateKind)
+  ObjectOccurrence(player=:worksOn, role=FCAAttributeKind)
+
+BobWorksOnIncidence:
+  ContextOccurrence(player=DeveloperProjectFCAContext,
+                    role=FCAContextKind)
+  SubjectOccurrence(player=:Bob, role=FCAObjectKind)
+  PredicateOccurrence(player=:hasAttribute, role=IncidencePredicateKind)
+  ObjectOccurrence(player=:worksOn, role=FCAAttributeKind)
+```
+
+The shared `DeveloperProjectFCAContext` anchors the selected perspective. Each incidence Statement MUST retain the source Statement and snapshot from which the incidence was derived.
+
+## 11.6 Formal concepts {#11.6-formal-concepts}
+
+A formal concept is a pair:
+
+\[
+(A, B)
+\]
+
+where:
+
+- \(A\subseteq G\) is the **extent**, the set of objects sharing the selected attributes;
+- \(B\subseteq M\) is the **intent**, the maximal common attribute set for those objects.
+
+The resulting concept lattice can reveal semantic generalizations and specializations, candidate Kinds and productions, attribute implications, structural similarities, and schema correspondences. A concept is evidence for semantic induction, not an authoritative business classification until validated through the relevant Kind definition Statements and SGE grammar.
+
+FCA can also support relational schema materialization. For a Predicate-as-Context such as `:worksOn`, the FCA objects are the observed Statement Subjects and the FCA attributes are the observed Statement Objects. A concept with extent `{dev1, dev2}` and intent `{projA, projB}` can support a candidate schema such as:
+
+```turtle
+:DeveloperWorksOnProject a rdfs:Class, :RelationalSchema ;
+    :hasDomain :Developer ;
+    :hasRange :Project .
+```
+
+The result is a candidate upper concept / relational schema; it MUST retain its incidence evidence, source snapshot, FCA algorithm version, and validation status.
+
+## 11.7 FCA-driven grammar induction {#11.7-fca-driven-grammar-induction}
+
+FCA supports:
+
+1. Candidate nonterminal discovery.  
+2. Production generalization.  
+3. Production specialization.  
+4. Attribute discovery.  
+5. Schema comparison.  
+6. Structural redundancy detection.  
+7. Missing constraint discovery.
+
+Inferred productions must be validated before publication.
+
+## 11.8 FCA-driven merge {#11.8-fca-driven-merge}
+
+During merge, FCA can:
+
+1. Construct a formal context from existing and incoming structures.  
+2. Compute relevant concepts.  
+3. Identify common semantic attributes.  
+4. Suggest generalizations or specializations.  
+5. Supply candidate unifications.  
+6. Contribute evidence to semantic derivation.
+
+FCA does not directly overwrite or merge source Statements.
+
+## 11.9 Incremental FCA {#11.9-incremental-fca}
+
+The implementation should update affected incidence relationships and concepts incrementally as new Statements arrive.
+
+# 12. Contextual Prime Product Embeddings (CPPE) Component {#12.-contextual-prime-product-embeddings-cppe-component}
+
+## 12.1 Purpose {#12.1-purpose}
+
+CPPE is a deterministic numerical indexing and comparison proposal based on assigning prime identifiers to Resources and calculating products that encode selected occurrence contexts. It supports candidate filtering and contextual comparison during Kind resolution, grammar recognition, Alignment, and Activation. It is an auxiliary index over the semantic graph, not a replacement for the graph, FCA, or the SGE.
+
+Each Resource MAY be assigned a unique prime ID by the Registry / Index services. The embedding profile MUST specify which related Resources, Occurrences, CSPO positions, ContextKinds, and hierarchy axes contribute to each calculation. Numeric matches remain candidate evidence and MUST be checked against the actual Statements and grammar.
+
+## 12.2 Prime identifiers and Resource embeddings {#12.2-prime-identifiers-and-resource-embeddings}
+
+Let \(\mathbb{P}\) be the set of unique prime IDs assigned to Resource URIs. The Registry assigns an identifier function:
+
+\[
+\operatorname{id}: Resource \rightarrow \mathbb{P}
+\]
+
+A Resource's singleton embedding is its prime ID; a contextual embedding accumulates selected related Resource embeddings. For a Resource occurrence whose profile includes attributes and values, the proposal is:
+
+\[
+\operatorname{emb}(r,o) = \operatorname{id}(r)
+\times \prod_{a\in Attributes(o)}\operatorname{id}(a)
+\times \prod_{v\in Values(o)}\operatorname{id}(v)
+\]
+
+For a triadic occurrence \((c,o,a)\), where \(c\) is Context, \(o\) is Object, and \(a\) is Attribute, the Prime Product Rule is:
+
+\[
+\operatorname{emb}(c,o,a)
+= \operatorname{emb}(c)\times\operatorname{emb}(o)\times\operatorname{emb}(a)
+\]
+
+Because each factor is a prime or a product of primes, the Fundamental Theorem of Arithmetic gives a unique prime factorization for each resulting integer. The selected profile determines which semantic factors are encoded; the product alone does not encode omitted graph structure.
+
+For example, the `:worksFor` context may represent the set of Employees associated with an employer:
+
+\[
+\operatorname{CPPE}(Google, worksFor)
+= \operatorname{id}(Alice)\times\operatorname{id}(Bob)\times\cdots
+\]
+
+More generally, for context \(C\):
+
+\[
+CV(x,C) = (c_1,c_2,\ldots,c_n)
+\]
+
+where the components are the selected contextual dimensions for \(x\) under \(C\). The representation may be symbolic, relational, numerical, sparse, or hybrid, but MUST retain references to the semantic evidence from which it was calculated.
+
+## 12.3 Relational Context Vectors and schema archetypes {#12.3-relational-context-vectors-and-schema-archetypes}
+
+For a reified Statement, the proposed Relational Context Vector (RCV) is:
+
+\[
+RCV(statement) = (S,P,O)
+\]
+
+Each component is calculated from one of the three complementary FCA perspectives:
+
+\[
+\begin{aligned}
+S &= calculateCPPE(statement.subject, SubjectAsContext)\\
+P &= calculateCPPE(statement.predicate, PredicateAsContext)\\
+O &= calculateCPPE(statement.object, ObjectAsContext)
+\end{aligned}
+\]
+
+- **S — Subject Context Embedding:** captures the selected predicate/object structure associated with the Subject.
+- **P — Predicate Context Embedding:** captures the selected subject/object pairs associated with the Predicate.
+- **O — Object Context Embedding:** captures the selected subject/predicate structure associated with the Object.
+
+An implementation MAY cache the three components in a record such as `RCV(BigInteger s, BigInteger p, BigInteger o)`. Each cached value MUST be keyed by the graph snapshot and embedding-profile version.
+
+An **Instance RCV** is calculated for a concrete Instance Definition Statement, such as `stmt_123: (:Alice, :worksOn, :Orion)`. A **Schema RCV (archetype)** summarizes the signatures of the instance Statements recognized by a Type Definition Statement / Kind production. Component-wise least common multiples are proposed:
+
+\[
+\begin{aligned}
+S_{schema} &= LCM(S_1,S_2,\ldots,S_n)\\
+P_{schema} &= LCM(P_1,P_2,\ldots,P_n)\\
+O_{schema} &= LCM(O_1,O_2,\ldots,O_n)
+\end{aligned}
+\]
+
+The resulting vector \(RCV_{schema}=(S_{schema},P_{schema},O_{schema})\) is the numerical archetype. The Index Service links it to the Type Definition Statement; each instance signature is linked to its matched Statement and the Kind resolutions that justified the match.
+
+## 12.4 CPPE operators {#12.4-cppe-operators}
+
+The original algebra proposes four complementary operators:
+
+**Contains — contextual / subgraph filtering**
+
+\[
+x\in Context(C)\iff \operatorname{emb}(x)\bmod\operatorname{id}(C)=0
+\]
+
+The test selects candidate objects whose embedding is divisible by the Context identifier. It may be implemented with integer remainder / modulo operations. The actual graph membership MUST still be checked when correctness or authorization depends on it.
+
+**Intersection — Aggregation / commonality**
+
+\[
+Type(x,y)=gcd(\operatorname{emb}(x),\operatorname{emb}(y))
+\]
+
+The GCD extracts common prime factors and can suggest shared FCA attributes, contexts, or candidate type structure. It does not, by itself, prove equivalence or determine a unique semantic Kind.
+
+**Axis Shift — Alignment / reprojection**
+
+\[
+Shift(x,A)=\operatorname{emb}(x)\times
+\frac{\operatorname{id}(NewContext)}{\operatorname{id}(OldContext)}
+\]
+
+The ratio re-projects a candidate embedding from an old Context / axis to a new one. The source and target Context / Axis Statements and ContextKinds MUST be retained; the ratio alone does not establish a valid mapping. The implementation MUST define exact integer arithmetic and divisibility conditions for this operation.
+
+**Composition — n-ary / relational combination**
+
+Composition combines selected participant and role signatures by multiplication. The corresponding Composition parent Statement and role Statements remain the authoritative semantic representation; the numeric product is a candidate index only.
+
+## 12.5 Instance checking and subsumption {#12.5-instance-checking-and-subsumption}
+
+The proposal checks whether an Instance RCV divides the corresponding Schema RCV component-wise:
+
+\[
+\begin{aligned}
+isS &= (S_{schema}\bmod S_{instance})=0\\
+isP &= (P_{schema}\bmod P_{instance})=0\\
+isO &= (O_{schema}\bmod O_{instance})=0\\
+isInstanceOf &= isS\land isP\land isO
+\end{aligned}
+\]
+
+Equivalently, the instance components are factors of their corresponding schema components. This is a high-speed candidate check for Type Definition Statement matching; SGE recognition MUST still resolve the production's Kind nonterminals and validate the concrete CSPO positions, ContextKind, constraints, and provenance.
+
+## 12.6 Property-chain composition {#12.6-property-chain-composition}
+
+The source proposal defines a composition operator for a property chain such as:
+
+\[
+(:Developer)-[:worksOn]->(:Project),\quad
+(:Project)-[:usesLanguage]->(:Language)
+\Rightarrow
+(:Developer)-[:knowsLanguage]->(:Language)
+\]
+
+For two RCVs, the proposed operator is:
+
+\[
+compose(RCV_1,RCV_2)
+\]
+
+with components stated as:
+
+\[
+\begin{aligned}
+S_{inferred} &= RCV_1.s\times RCV_2.o\\
+O_{inferred} &= RCV_1.s\times RCV_2.o\\
+P_{inferred} &= RCV_1.p\times RCV_2.p
+\end{aligned}
+\]
+
+The source proposal specifies the same product for \(S_{inferred}\) and \(O_{inferred}\). It is retained here rather than silently changed; this equality is a design point that MUST be reviewed and validated before implementation.
+
+For the corresponding schema archetypes:
+
+\[
+\begin{aligned}
+RCV_{worksOn} &= (S_{wo},P_{wo},O_{wo})\\
+RCV_{usesLanguage} &= (S_{ul},P_{ul},O_{ul})\\
+S_{kl} &= S_{wo}\times O_{ul}\\
+P_{kl} &= P_{wo}\times P_{ul}\\
+O_{kl} &= S_{wo}\times O_{ul}\\
+RCV_{knowsLanguage} &= (S_{kl},P_{kl},O_{kl})
+\end{aligned}
+\]
+
+At query time, the Index Service retrieves the two source Instance RCVs, calculates `RCV_hypothetical = compose(RCV1, RCV2)`, retrieves `RCV_knowsLanguage_schema`, and applies `isInstanceOf`. A successful numeric test is candidate evidence only; the SGE checks both source productions, the shared `:Orion` Resource, Kind compatibility, ContextKinds, and the derivation policy before accepting the candidate Statement.
+
+## 12.7 Graph pipeline algebra and stream actions {#12.7-graph-pipeline-algebra-and-stream-actions}
+
+The CPPE proposal uses prime products to support stream filtering and comparison. The operators below express the intended algebra; implementation details MUST preserve the graph evidence and the exact embedding profile.
+
+**Algebraic definitions and Prime Product Rule**
+
+Let \(\mathbb{P}\) be the set of unique Prime IDs assigned to Resource URIs. For a ContextPoint \(x\), \(id(x)\in\mathbb{P}\) is its singleton identity and \(emb(x)\) is its cumulative embedding. For a triadic occurrence:
+
+\[
+emb(c,o,a)=emb(c)\times emb(o)\times emb(a)
+\]
+
+**A. Contains operator (subgraph filtering)**
+
+To test whether an object belongs to Context \(C\) or possesses Attribute \(A\):
+
+\[
+x\in Context(C)\iff emb(x)\bmod id(C)=0
+\]
+
+A reactive implementation may filter a stream using the equivalent remainder test:
+
+```java
+objectStream.filter(obj ->
+    obj.getPrimeIDEmbedding().remainder(accountingID).equals(BigInteger.ZERO));
+```
+
+**B. Intersection operator (Aggregation)**
+
+\[
+Type(x,y)=gcd(emb(x),emb(y))
+\]
+
+The GCD of two embeddings represents their shared factors / attributes / contexts. A running GCD over selected SPO signatures may suggest the most specific common supertype; the candidate Kind must be checked against FCA concepts and Kind definition Statements.
+
+**C. Axis Shift operator (Alignment)**
+
+\[
+Shift(x,A)=emb(x)\times\frac{id(NewContext)}{id(OldContext)}
+\]
+
+The shift re-projects an object from an old axis to a new axis. The Alignment layer must retain both Axis Statements, their ContextKinds, and the matching evidence.
+
+**Aggregation stage — algebraic type inference**
+
+For all ContextPoints \(x\) sharing an attribute \(a\), the original stream-stage formula calculates a product of the participating object IDs:
+
+\[
+P_a=\prod_{x\in Objects(a)}id(x)
+\]
+
+The accompanying candidate-membership description also refers to divisibility by the product of the selected attribute Prime IDs. Representing an attribute set \(A\), that test is:
+
+\[
+P_A=\prod_{a\in A}id(a),\qquad emb(x)\bmod P_A=0
+\]
+
+The implementation MUST specify whether a given calculation is multiplying the IDs of objects sharing an attribute or the IDs of the attributes themselves; those are different products and MUST NOT be conflated. A candidate type membership test is:
+
+\[
+emb(x)\bmod P_A=0
+\]
+
+The original proposal describes this as an \(O(1)\) modulo lookup instead of an \(O(N)\) graph search. This is a target for benchmarking, not a guaranteed complexity bound: BigInteger operand size, factor growth, indexing, and updates affect actual cost.
+
+**Alignment stage — vector / prime-space prediction**
+
+For two objects \(O_1\) and \(O_2\), the proposed prime ratio is:
+
+\[
+d=\frac{emb(O_1)}{emb(O_2)}
+\]
+
+If the same ratio is observed for another pair \((O_3,O_4)\), that shared ratio may suggest an analogy between their contexts (for example, CEO : Company A :: Principal : School B). The system MUST validate the corresponding ontology, Axis Statements, and ContextKinds before accepting an alignment.
+
+**Activation stage — state-transition product**
+
+The source proposal defines a transition signature as:
+
+\[
+Transition=emb(Prev)\otimes emb(Next)
+\]
+
+The Occurrence / interaction processing may also combine an actor and role signature:
+
+\[
+emb(Actor,Role)=id(Actor)\times id(Role)
+\]
+
+A match against a pre-calculated success pattern may trigger an Activation candidate (such as a webhook or UI transition). The meaning of \(\otimes\), the success-pattern construction, authorization, and state commit conditions MUST be explicitly defined and validated; a numeric match alone MUST NOT execute a business operation.
+
+## 12.8 Numerical querying and traversal {#12.8-numerical-querying-and-traversal}
+
+Numerical properties may be used to prioritize graph queries:
+
+- **Find by relational role:** find candidate Statements whose instance RCV Subject component divides the Subject component of a Developer schema RCV.
+- **Traversal by numerical similarity:** starting from Statement \(A\) with RCV \(RCV_A\), rank candidate Statement \(B\) by \(gcd(emb(B),emb(A))\).
+
+These are retrieval and ranking shortcuts. The returned Statements, their direct parent links, ContextKinds, and provenance remain the semantic source of truth.
+
+## 12.9 Role and constraints {#12.9-role-and-constraints}
+
+CPPE SHOULD be used as an index and candidate-selection / evidence mechanism alongside explicit graph and grammar validation. It MUST NOT be treated as the sole proof of semantic equivalence or correctness.
+
+Prime products can grow rapidly. Actual cost depends on operand size, factor growth, index strategy, and update frequency; Constant-time lookup claims MUST NOT be assumed. Implementations MUST document bounds, caching, arbitrary-precision arithmetic, snapshot consistency, collision / identifier-migration handling, and profile versioning. The unique factorization property applies only to a stable, injective assignment of distinct primes to Resource identities; changing the Registry mapping invalidates affected embeddings.
+
+Any CPPE inference formula used for property chains, analogy, or state transitions MUST be formally specified and tested before it can materialize authoritative Statements. Each numeric result MUST retain a graph-level explanation, profile version, source snapshot, and the exact input Statement and hierarchy references.
+
+## 12.10 FCA and CPPE cooperation {#12.10-fca-and-cppe-cooperation}
+
+FCA discovers recurring attribute structures and generalizations. CPPE evaluates contextual patterns and relational compatibility. The SGE combines both with hierarchical evidence, Kind compatibility, dimensional evidence, and grammar constraints.
+
+Neither FCA nor CPPE independently commits a semantic merge. FCA discovers concept structure from incidence data; CPPE provides deterministic contextual signatures and candidate filtering. A combined result MUST preserve which evidence came from FCA, CPPE, exact graph matching, ontology axioms, or probabilistic models.
+
+**Layer contribution:** Aggregation uses prime identifiers and contextual signatures to index candidate type / state patterns; Alignment uses Contains, Intersection, Axis Shift, and ratio comparison to prioritize ontology and dimensional matches; Activation uses Composition and transition signatures to find candidate role / state-flow patterns. In every case, hierarchical Statements remain the explanation and semantic record, while CPPE remains an auxiliary index.
+
+# 13\. Machine Learning (ML) Component {#13.-machine-learning-ml-component}
+
+The ML component provides optional statistical inference for the Aggregation, Alignment, and Activation layers. It consumes graph-derived features and produces scored candidate classifications, clusters, correspondences, and state-flow estimates. The component is advisory: the layer's upper grammar, SGE validation, provenance rules, and authorization policies determine whether a prediction is materialized.
+
+## 13.1 Purpose {#13.1-purpose}
+
+ML complements deterministic SGE, FCA, and CPPE processing where the evidence is incomplete, noisy, probabilistic, or too large for exhaustive rule-based comparison. It MUST expose the model, feature, training-data, and inference versions used for each prediction. An ML result MUST NOT be treated as an observed fact or proof of identity, causality, or authorization.
+
+## 13.2 Graph-derived features and training evidence {#13.2-graph-derived-features-and-training-evidence}
+
+Feature extraction MAY use Resource and Occurrence properties; CSPO positional role Kinds; Kind declarations and type/state hierarchies; hierarchical parent links and ContextKinds; shared parent Statement occurrence collections; explicit ordering and PCN history; dimensional Facts, Axes, and Values; FCA concept memberships; CPPE contextual signatures; source quality and provenance; and previously validated outcomes.
+
+Training labels MUST be traceable to an approved source, reviewed outcome, or validated derivation. Predicted values, unverified candidates, and derived data MUST NOT silently become ground-truth labels. Training and evaluation splits SHOULD account for source, entity, and time boundaries to reduce leakage. Sensitive source attributes MUST be governed by the applicable data policy and SHOULD be excluded unless their use is explicitly authorized.
+
+## 13.3 Layer-specific ML responsibilities {#13.3-layer-specific-ml-responsibilities}
+
+### 13.3.1 Aggregation — classification {#13.3.1-aggregation-classification}
+
+Classification models propose Resource class, SubjectKind, PredicateKind, ObjectKind, ContextKind, type, and state assignments from observed Occurrence patterns, attributes, values, and hierarchy evidence. The SGE checks each candidate against the Kind definition Statements and Aggregation productions. The output may enrich candidate Kind resolution; it does not rewrite the source assertion.
+
+### 13.3.2 Alignment — clustering {#13.3.2-alignment-clustering}
+
+Clustering models group candidate-equivalent Resources, Kinds, schemas, and dimensional structures across sources. They may propose ontology matches, links, completion candidates, and dimensional order groupings. Each candidate is evaluated against the relevant Fact hierarchy: the Fact's direct Context reference identifies its dimensional scope, and its ContextRole identifies the axis / ordering relationship. Cluster membership is not identity; identity consolidation requires an explicit resolution policy and supporting evidence.
+
+### 13.3.3 Activation — regression {#13.3.3-activation-regression}
+
+Regression models estimate outcomes or transition likelihoods from interaction context, participating actors and roles, n-ary composition Statements, state history, and PCN evidence. They may propose role relationships, state-flow values, or candidate interaction outcomes. An estimate remains a prediction until validated; it MUST NOT be represented as an executed interaction or committed state change without execution evidence and authorization.
+
+## 13.4 Runtime and implementation option: Apache Spark {#13.4-runtime-and-implementation-option-apache-spark}
+
+The ML component SHOULD expose a technology-neutral inference and training interface. **Apache Spark with MLlib is an optional implementation candidate** when data volume, distributed feature preparation, or batch/stream processing warrants a cluster runtime. It is not a Base Model requirement and MUST NOT be imposed on deployments whose workload is adequately served by a local or alternative ML runtime.
+
+A Spark-backed implementation may provide distributed feature extraction, training, model evaluation, batch scoring, and streaming inference. Model artifacts and feature definitions MUST be versioned independently from the semantic grammar; an adapter maps prediction outputs to candidate Base Model evidence without making Spark-specific structures part of the CSPO model.
+
+## 13.5 Model governance and semantic materialization {#13.5-model-governance-and-semantic-materialization}
+
+Every prediction MUST retain the model/version, feature schema/version, training-data reference or snapshot, inference time, confidence or uncertainty information, and source Statement / hierarchy references. The system SHOULD monitor drift, calibration, false-positive rates, and layer-specific acceptance outcomes.
+
+The acceptance path is: ML prediction → candidate hierarchical Statement or Kind assignment → SGE grammar and ContextKind validation → layer policy decision → accepted derived Statement, if approved. Rejected and unresolved predictions remain auditable evidence and MUST NOT be silently discarded. ML MUST NOT bypass the Orchestrator's versioning, provenance, idempotency, or commit boundaries.
+
