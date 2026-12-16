@@ -60,11 +60,13 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [3.2.1 Instance Definition Statements Interpretation](#3.2.1-instance-definition-statements-interpretation)
 
-[3.2.2 Hierarchical Statements Interpretation](#3.2.2-hierarchical-statements-interpretation)
+[3.2.2 Statements as Kinded Resource Occurrences](#3.2.2-statements-as-kinded-resource-occurrences)
 
-[3.2.3 Type Definition Statements Interpretation](#3.2.3-type-definition-statements-interpretation)
+[3.2.3 Statements Hierarchical Interpretation](#3.2.3-statements-hierarchical-interpretation)
 
-[3.2.4 Statements Reification](#3.2.4-statements-reification)
+[3.2.4 Type Definition Statements Interpretation](#3.2.4-type-definition-statements-interpretation)
+
+[3.2.5 Statements Reification](#3.2.5-statements-reification)
 
 [3.3 Resource and occurrence semantics](#3.3-resource-and-occurrence-semantics)
 
@@ -92,7 +94,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 [3.8 Kinds as Grammatical and Functional Entities](#3.8-kinds-as-grammatical-and-functional-entities)
 
-[4\. Hierarchical Statements and contextual axes](#4.-hierarchical-statements-and-contextual-axes)
+[4\. Hierarchical Kinded Resource Occurrence Statements, and contextual axes](#4.-hierarchical-kinded-resource-occurrence-statements,-and-contextual-axes)
 
 [4.1 Purpose](#4.1-purpose)
 
@@ -113,6 +115,8 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 [4.4.5 State hierarchy](#4.4.5-state-hierarchy)
 
 [4.5 Aggregation of Statements sharing a parent Occurrence](#4.5-aggregation-of-statements-sharing-a-parent-occurrence)
+
+[4.5.1 Aggregation of Statements as Occurrences of the same Resource](#4.5.1-aggregation-of-statements-as-occurrences-of-the-same-resource)
 
 [4.6 Root and upper hierarchy alignment Statements](#4.6-root-and-upper-hierarchy-alignment-statements)
 
@@ -728,7 +732,7 @@ Resource (URI) whose Occurrences are the Statements in which this Resource URI o
 
 A Statement is a reified CSPO occurrence whose Context, Subject, Predicate, and Object positions each reference an Occurrence. An ordinary Resource-backed Occurrence identifies its player Resource, its positional role Kind, and its occurring context Statement. Since Statement extends Occurrence and Resource, a Statement may be referenced directly as an Occurrence in another Statement's Context position, without an intermediate Occurrence `player` reference.
 
-The model distinguishes Instance Definition Statements (observed data), Type Definition Statements (patterns over Kinds and Resources), and Hierarchical Statements (Statements whose Context position directly references a parent Statement and identifies a hierarchy ContextKind). These interpretations describe semantic roles and may overlap where a Statement is both a type definition and hierarchical.
+The model distinguishes Instance Definition Statements (observed data), Type Definition Statements (patterns over Kinds and Resources), and Hierarchical Statements (Statements whose Context position directly references a parent Statement and identifies a hierarchy ContextKind). The model also regards Statements being Occurrences of other player Resources in their given role Kinds. These interpretations describe semantic roles and may overlap where a Statement is both a type definition and hierarchical.
 
 ### 3.2.1 Instance Definition Statements Interpretation {#3.2.1-instance-definition-statements-interpretation}
 
@@ -746,20 +750,33 @@ AliceWorksForAcmeStatement:
 
 The players `:Alice`, `:worksFor`, and `:Acme` are instance Resources. The role Kinds classify their participation; they are not the players. Aggregation groups these occurrences with other evidence about the same Resources and recurring CSPO patterns.
 
-### 3.2.2 Hierarchical Statements Interpretation {#3.2.2-hierarchical-statements-interpretation}
+### 3.2.2 Statements as Kinded Resource Occurrences {#3.2.2-statements-as-kinded-resource-occurrences}
 
-A **Hierarchical Statement** is a reified Statement whose Context position is played directly by its parent Occurrence object. Because `Statement` extends `Occurrence` and `Resource`, the parent Occurrence may be another Statement.
+Being Statement a subclass of Occurrence, a Statement could represent the Occurrence of a player Resource in a given role Kind being itself the Occurrence context.
+
+This way, Statements about Resources in a given role could be aggregated and regarded as Occurrences of those Resources (Resource subclasses: Occurrences, Statements and Kinds).
+
+The Statement as a Kinded Resource Occurrence Statement context is the Statement itself, the player is the Resource this Statement is about and the Statement as a Kinded Resource Occurrence Statement role Kind is the relationship between the Statement and the represented Resource (TODO).
+
+### 3.2.3 Statements Hierarchical Interpretation {#3.2.3-statements-hierarchical-interpretation}
+
+A **Hierarchical Statement** is a reified Statement interpretation whose Context position is played directly by its parent Occurrence object. Because `Statement` extends `Occurrence` and `Resource`, the parent Occurrence may be another Statement. The parent Occurrence could have any other Resource subtype (Resource, Occurrence, Statement, Kinds) as their player Resource and its role Kind is determined by the hierarchical relationship type between the Statement and its parent context Occurrence.
+
+A Hierarchical Statement is a Kinded Resource Occurrence Statement. It’s an Statement (as Occurrence) about its player Resource (or Resource subclass) in its given Occurrence role Kind. As such, a Hierarchical Statement about the ‘Employee’ Kind Resource (‘Employee’ as the Statement as a Kinded Resource Occurrence Statement player Resource) may have a ‘Person’ Kind Occurrence as its hierarchical context parent Occurrence. The Statement as a Kinded Resource Occurrence Statement context is the Statement itself and the Statement as a Kinded Resource Occurrence Statement role Kind is the relationship between the Statement and the represented Resource (TODO).
 
 The Context position and its hierarchy role are distinct:
 
-- `Statement.context` identifies the parent / upper Occurrence directly. This parent Statement object is the Occurrence playing the Context position; no additional Occurrence `player` indirection is used.  
+- `Statement.context` identifies the parent / upper Occurrence directly. This Statement parent object is the Occurrence playing the Context position  
+- `Statement.context.player` identifies the parent / upper Occurrence player Resource (or Resource subclass: Occurrence, Statement and Kinds types).  
 - `Statement.context.role` identifies the hierarchy relation type for this child-to-parent membership, inferred as a `ContextKind` from the context occurring Statement's Subject, Predicate, and Object role Kinds. It is not a role assigned to or stored on the parent Statement itself.
 
 The standard upper relationship axes are Composition, Containment, Ordering, Type, and State. A more specific inferred ContextKind (for example, `LocationContextKind`) is aligned to one of these upper axes. A hierarchical Statement may itself be a Type Definition Statement when its CSPO Occurrence players include one or more Kind Resources.
 
 Several hierarchical Statements may reference the same parent Occurrence directly. Because each child Statement is itself an Occurrence, the parent Occurrence player Resource’s `occurrences` collection records those child Statement occurrences, preserving the set of assertions made within that context. Hierarchical relationships are represented by explicit Statement-to-Occurrence Statement context position links and ContextKinds, never by N-Quads record order or message arrival order.
 
-### 3.2.3 Type Definition Statements Interpretation {#3.2.3-type-definition-statements-interpretation}
+All layers Statements schema should be aligned to be Hierarchical Statements and Kinded Resource Occurrences Statements (TODO).
+
+### 3.2.4 Type Definition Statements Interpretation {#3.2.4-type-definition-statements-interpretation}
 
 A **Type Definition Statement** is a Statement with at least one CSPO Occurrence whose `player` Resource is a Kind. It defines a reusable pattern for a set of Statements: a Kind player in a position is a nonterminal that must resolve through another Kind definition; an ordinary Resource player is a terminal or fixed semantic value. The positions and their Occurrence role Kinds determine the pattern signature.
 
@@ -782,7 +799,7 @@ Here `PersonSubjectKind` and `EmployerObjectKind` are nonterminals; `:worksFor` 
 
 Type Definition Statements patterns apply to Statements whose CSPO Occurrences roles (Kinds) match the Statement definition Kind Occurring CSPOs.
 
-### 3.2.4 Statements Reification {#3.2.4-statements-reification}
+### 3.2.5 Statements Reification {#3.2.5-statements-reification}
 
 A Statement is itself an Occurrence and Resource, so it can play a CSPO Occurrence role in another Statement or the player Resource role in another Occurrence. This is the basis for hierarchical Statements, Kind definition Statements, grammar productions, dimensional facts, and interaction definitions.
 
@@ -851,7 +868,13 @@ This functional view supports lookup and resolution. It does not imply that all 
 
 Kinds are aggregated and defined through reified Statements. A **Kind Declaration Statement is a Hierarchical Statement.** The Context position of each hierarchical Kind definition Statement references that hierarchical parent Occurrence.
 
-Same Kind, multiple Statements: A Kind is defined by a set of Statements in which the Statements (as Occurrence) player roles are the defined Kinds (Occurrences player Resources), the Statement context is the Statement itself and the Statement role is the Kind being defined.
+Being Statement a subclass of Occurrence, a Statement could represent the Occurrence of a player Resource in a given role Kind being itself the Occurrence context.
+
+This way, Statements about Resources in a given role could be aggregated and regarded as Occurrences of those Resources (Resource subclasses: Occurrences, Statements and Kinds).
+
+The Statement as a Kinded Resource Occurrence Statement context is the Statement itself, the player is the Resource this Statement is about and the Statement as a Kinded Resource Occurrence Statement role Kind is the relationship between the Statement and the represented Resource (TODO).
+
+Same Kind, multiple Statements: A Kind is defined by a set of Statements in which the Statements (as Occurrence) player roles are the defined Kinds (Occurrences player Resources), the Statement (as Occurrence) context is the Statement itself and the Statement (as Occurrence) role is the Kind being defined.
 
 ### 3.6.1 Kind Definition Statement Patterns {#3.6.1-kind-definition-statement-patterns}
 
@@ -866,6 +889,8 @@ ObjectKind : (ObjectKind, Object, Predicate, Subject)
 ```
 
 The alternation preserves each Kind family's player, attribute, and value orientation: ContextKind uses SubjectKind / PredicateKind / ObjectKind; SubjectKind uses Subject / Predicate / Object; PredicateKind uses Predicate / Subject / Object; and ObjectKind uses Object / Predicate / Subject. The Context position is a direct parent Occurrence reference; each SPO position remains an Occurrence. Kind Statement Context position remains the hierarchical parent Occurrence of the defined Kind hierarchical parent.
+
+A Kind definition Statement is a Hierarchical Kinded Resource Occurrence Statement. A Kind is defined by the set of Kind Definition Statements who are Kinded Resource Occurrence Statements about that Kind (i.e.: ‘Employee’, Statement as Resource player / kind), with its hierarchical context position parent Occurrence (‘Person’ Kind Occurrence) and one Statement per aggregated Kind’s player, attribute and value positions. (TODO).
 
 ### 3.6.2 Meta-Kinds and Grammar Hierarchies {#3.6.2-meta-kinds-and-grammar-hierarchies}
 
@@ -936,9 +961,11 @@ For example, a `Person` production may be defined through a `SubjectKindStatemen
 
 This makes grammar definitions, grammar instances, and the data they describe addressable in the same CSPO model without conflating a Kind Resource, a Resource instance, and an Occurrence of either one.
 
-# 4\. Hierarchical Statements and contextual axes {#4.-hierarchical-statements-and-contextual-axes}
+# 4\. Hierarchical Kinded Resource Occurrence Statements, and contextual axes {#4.-hierarchical-kinded-resource-occurrence-statements,-and-contextual-axes}
 
 Hierarchical Statements provide the common structural representation for grammar productions, parsed structures, Kind definitions, dimensional facts, and interaction models. A hierarchy is a graph of reified Statements connected by direct Context-position references to parent Occurrences and typed by ContextKinds; it is not assumed to be a single tree.
+
+A Hierarchical Statement is a Kinded Resource Occurrence Statement. It’s an Statement (as Occurrence) about its player Resource (or Resource subclass) in its given Occurrence role Kind. As such, a Hierarchical Statement about the ‘Employee’ Kind Resource (‘Employee’ as the Statement as a Kinded Resource Occurrence Statement player Resource) may have a ‘Person’ Kind Occurrence as its hierarchical context parent Occurrence. The Statement as a Kinded Resource Occurrence Statement context is the Statement itself and the Statement as a Kinded Resource Occurrence Statement role Kind is the relationship between the Statement and the represented Resource (TODO).
 
 ## 4.1 Purpose {#4.1-purpose}
 
@@ -956,7 +983,7 @@ The required contract is:
 | `context.role` | The inferred or declared `ContextKind` identifying the hierarchy relationship type / axis. |
 | `context.player.occurrences` | The collection of child Statement occurrences that directly reference the parent in their Context position. |
 
-The parent Occurrence and relationship ContextKind are independent semantics. A ContextKind is not the parent.  The ContextKind is attached to the child's Context-position membership.
+The parent Occurrence and relationship ContextKind are independent semantics. A ContextKind is not the parent.  The ContextKind is attached to the child's Context-position Occurrence membership.
 
 A Statement's canonical CSPO structure has one Context position. Where one semantic Statement participates in more than one hierarchy, each additional membership is represented by an explicit hierarchical membership Occurrence. This permits many parents and many children without changing the identity of the underlying assertion or treating the graph as a tree by assumption.
 
@@ -1010,13 +1037,27 @@ Hierarchical Statements at the same level of a given relationship may assert dif
 
 The parent Occurrence therefore acts as the identity anchor for the set of child assertions. Enumerating its relevant child Statement occurrences yields the Statements belonging to that hierarchy level. The `contextRole` of each child identifies the relationship axis / type; shared parent identity alone does not imply that all children have the same relation type. Consumers MUST filter or group by both parent Statement and ContextKind.
 
-The same aggregation rule applies to Kind Declaration Statements: hierarchical Kind definition Statements whose Context position directly references the same Kind Declaration Statement are collected through that declaration Statement's `occurrences` field. Those assertions collectively define the Kind's players, attributes, and attribute values.
+### 4.5.1 Aggregation of Statements as Occurrences of the same Resource {#4.5.1-aggregation-of-statements-as-occurrences-of-the-same-resource}
+
+Being Statement a subclass of Occurrence, a Statement could represent the Occurrence of a player Resource in a given role Kind being itself the Occurrence context.
+
+This way, Statements about Resources in a given role could be aggregated and regarded as Occurrences of those Resources (Resource subclasses: Occurrences, Statements and Kinds).
+
+The Statement as a Kinded Resource Occurrence Statement context is the Statement itself, the player is the Resource this Statement is about and the Statement as a Kinded Resource Occurrence Statement role Kind is the relationship between the Statement and the represented Resource (TODO).
 
 ## 4.6 Root and upper hierarchy alignment Statements {#4.6-root-and-upper-hierarchy-alignment-statements}
 
 A hierarchy SHOULD identify a root or upper alignment Occurrence that provides its top-level context. Root Statements may identify the domain, document, process, or other scope within which child Statements are interpreted. They need not assert a domain fact themselves; they may serve as stable contextual anchors.
 
-A Context Occurrencet can be treated as the identity of the context against which its child hierarchical Statements assert facts. Higher-level ContextKinds align domain-specific relationships to the upper Composition, Containment, Ordering, Type, and State axes. A hierarchy may have multiple upper contexts or roots where the evidence supports multiple memberships; each membership MUST be explicit and traceable.
+A Context Occurrence can be treated as the identity of the context against which its child hierarchical Statements assert facts. Higher-level ContextKinds align domain-specific relationships to the upper Composition, Containment, Ordering, Type, and State axes. A hierarchy may have multiple upper contexts or roots where the evidence supports multiple memberships; each membership MUST be explicit and traceable.
+
+**Statements about Resources:**
+
+Being Statement a subclass of Occurrence, a Statement could represent the Occurrence of a player Resource in a given role Kind being itself the Occurrence context.
+
+This way, Statements about Resources in a given role could be aggregated and regarded as Occurrences of those Resources (Resource subclasses: Occurrences, Statements and Kinds).
+
+The Statement as a Kinded Resource Occurrence Statement context is the Statement itself, the player is the Resource this Statement is about and the Statement as a Kinded Resource Occurrence Statement role Kind is the relationship between the Statement and the represented Resource (TODO).
 
 ## 4.7 Previous, Current, and Next (PCN) traversal {#4.7-previous,-current,-and-next-(pcn)-traversal}
 
